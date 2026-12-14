@@ -1,0 +1,3999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NUMERON</title>
+<style>
+  :root {
+    /* CORE PALETTE (exact 5 colors) */
+    --grey: #221D23;
+    --walnut: #4F3824;
+    --terra: #D1603D;
+    --gold: #DDB967;
+    --lime: #D0E37F;
+
+    /* DERIVED BEVEL / SHADOW / HIGHLIGHT SHADES */
+    --grey-deep: #151116;
+    --grey-mid: #2C252E;
+    --walnut-dark: #332316;
+    --walnut-mid: #412D1C;
+    --walnut-light: #6B4E34;
+    --walnut-tan: #8D6B4A;
+    --walnut-tan-edge: #5C432B;
+
+    --terra-dark: #6E2814;
+    --terra-edge: #943A1F;
+    --terra-light: #E88261;
+
+    --gold-dark: #8C6E2B;
+    --gold-edge: #9F7E34;
+    --gold-light: #F3D994;
+
+    --lime-dark: #6B7D2B;
+    --lime-edge: #8BA03D;
+    --lime-light: #E8F4B5;
+
+    --cream-text: #F7F1E1;
+    --muted-text: #CBBBA2;
+
+    --font-display: "Arial Rounded MT Bold", "Trebuchet MS", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--grey);
+    color: var(--cream-text);
+    font-family: var(--font-display);
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  /* BACKGROUND: Shadow Grey + radial vignette + faint diamond tile + motes */
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(79, 56, 36, 0.36) 0%, rgba(34, 29, 35, 0.92) 68%, #141015 100%),
+      var(--grey);
+  }
+
+  .bg-pattern {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 2L34 18L18 34L2 18Z' fill='none' stroke='%23DDB967' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 36px 36px;
+  }
+
+  .bg-motes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .mote {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatMote linear infinite;
+    will-change: transform, opacity;
+  }
+
+  @keyframes floatMote {
+    0% { transform: translateY(105dvh) scale(0.6); opacity: 0; }
+    15% { opacity: 0.32; }
+    85% { opacity: 0.22; }
+    100% { transform: translateY(-10dvh) scale(1.1); opacity: 0; }
+  }
+
+  /* APP SHELL (390-430px portrait focus) */
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (min-width: 460px) {
+    .app-shell {
+      border-left: 3px solid var(--walnut-dark);
+      border-right: 3px solid var(--walnut-dark);
+      box-shadow: 0 0 50px rgba(0,0,0,0.75);
+    }
+  }
+
+  /* TYPOGRAPHY: Chunky Clash-style outlined display text */
+  .txt-outline {
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-shadow:
+      -1.5px -1.5px 0 var(--grey),
+       1.5px -1.5px 0 var(--grey),
+      -1.5px  1.5px 0 var(--grey),
+       1.5px  1.5px 0 var(--grey),
+       0px    3px   0 var(--grey);
+  }
+
+  .txt-outline-lg {
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-shadow:
+      -2px -2px 0 var(--grey),
+       2px -2px 0 var(--grey),
+      -2px  2px 0 var(--grey),
+       2px  2px 0 var(--grey),
+       0px  4px 0 var(--grey),
+       0px  6px 10px rgba(0,0,0,0.55);
+  }
+
+  .txt-dark-clean {
+    color: var(--grey);
+    font-weight: 900;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+  }
+
+  .num-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* CHUNKY 3D PANELS */
+  .panel {
+    position: relative;
+    background: linear-gradient(180deg, var(--walnut-light) 0%, var(--walnut) 16%, var(--walnut-mid) 100%);
+    border: 3px solid var(--grey);
+    border-radius: 18px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 232, 185, 0.25),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+      0 5px 0 var(--grey-deep),
+      0 8px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  .panel-rivets::before,
+  .panel-rivets::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold) 55%, var(--gold-dark) 100%);
+    border: 1.5px solid var(--grey);
+    pointer-events: none;
+  }
+  .panel-rivets::before { left: 8px; }
+  .panel-rivets::after { right: 8px; }
+
+  .inset-tray {
+    background: var(--walnut-dark);
+    border: 2px solid var(--grey);
+    border-radius: 12px;
+    box-shadow:
+      inset 0 3px 6px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* CHUNKY 3D BUTTONS */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 3px solid var(--grey);
+    border-radius: 15px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+    will-change: transform;
+    outline: none;
+    text-align: center;
+  }
+
+  .btn:disabled {
+    opacity: 0.42;
+    filter: grayscale(0.55);
+    cursor: not-allowed;
+    transform: translateY(3px) !important;
+  }
+
+  .btn-lime {
+    background: linear-gradient(180deg, var(--lime-light) 0%, var(--lime) 48%, #BBD065 100%);
+    color: var(--grey);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.15),
+      0 6px 0 var(--lime-edge),
+      0 9px 14px rgba(0, 0, 0, 0.45);
+  }
+  .btn-lime:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.35),
+      0 2px 0 var(--lime-edge),
+      0 3px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .btn-gold {
+    background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 50%, #C7A14B 100%);
+    color: var(--grey);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.15),
+      0 6px 0 var(--gold-edge),
+      0 9px 14px rgba(0, 0, 0, 0.45);
+  }
+  .btn-gold:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.35),
+      0 2px 0 var(--gold-edge),
+      0 3px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .btn-terra {
+    background: linear-gradient(180deg, var(--terra-light) 0%, var(--terra) 48%, #BC4D2B 100%);
+    color: var(--cream-text);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+      0 6px 0 var(--terra-edge),
+      0 9px 14px rgba(0, 0, 0, 0.45);
+  }
+  .btn-terra:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.25),
+      0 2px 0 var(--terra-edge),
+      0 3px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .btn-walnut {
+    background: linear-gradient(180deg, var(--walnut-light) 0%, var(--walnut) 55%, var(--walnut-mid) 100%);
+    color: var(--cream-text);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 232, 185, 0.28),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+      0 5px 0 var(--walnut-dark),
+      0 8px 12px rgba(0, 0, 0, 0.4);
+  }
+  .btn-walnut:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 232, 185, 0.2),
+      0 2px 0 var(--walnut-dark),
+      0 3px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .btn-sm {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: max(10px, var(--safe-top)) 14px max(14px, var(--safe-bottom));
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* TITLE SCREEN */
+  .title-screen {
+    justify-content: space-between;
+    align-items: center;
+    padding-top: max(26px, calc(var(--safe-top) + 18px));
+    padding-bottom: max(22px, calc(var(--safe-bottom) + 14px));
+  }
+
+  .logo-wrap {
+    text-align: center;
+    cursor: pointer;
+    padding: 8px 12px;
+  }
+
+  .logo-badge {
+    display: inline-block;
+    padding: 12px 24px 10px;
+    background: linear-gradient(180deg, var(--walnut-light) 0%, var(--walnut) 50%, var(--walnut-dark) 100%);
+    border: 4px solid var(--gold);
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 3px var(--grey),
+      0 8px 0 var(--grey-deep),
+      0 14px 24px rgba(0,0,0,0.6),
+      inset 0 3px 0 rgba(255,255,255,0.28);
+    transform: perspective(600px) rotateX(6deg);
+    animation: heroBob 3.2s ease-in-out infinite;
+  }
+
+  .logo-title {
+    font-size: 46px;
+    line-height: 1;
+    color: var(--gold-light);
+    letter-spacing: 0.06em;
+  }
+
+  .logo-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--lime);
+    text-transform: uppercase;
+  }
+
+  .title-showcase {
+    width: 100%;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .title-tagline {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--cream-text);
+    margin: 0;
+  }
+
+  .daily-pill {
+    margin-top: 10px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--gold-light);
+  }
+
+  .title-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .title-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* RUN SCREEN LAYOUT */
+  .run-screen {
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .stage-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    min-height: 44px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .round-banner {
+    flex: 1;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 13px;
+    border: 3px solid var(--grey);
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 var(--grey-deep);
+    cursor: pointer;
+  }
+  .round-banner.small { background: linear-gradient(180deg, var(--walnut-tan), var(--walnut)); color: var(--cream-text); }
+  .round-banner.big { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--grey); }
+  .round-banner.boss {
+    background: linear-gradient(180deg, var(--terra-light), var(--terra));
+    color: var(--cream-text);
+    animation: bossPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes bossPulse {
+    0%, 100% { box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 var(--grey-deep), 0 0 0 0 rgba(209,96,61,0.45); }
+    50% { box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 var(--grey-deep), 0 0 14px 2px rgba(209,96,61,0.7); }
+  }
+
+  .turns-badge {
+    min-height: 44px;
+    padding: 4px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--muted-text);
+    line-height: 1.05;
+  }
+  .turns-pips {
+    display: flex;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .turn-pip {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--grey);
+    background: var(--walnut-dark);
+  }
+  .turn-pip.active {
+    background: var(--lime);
+    box-shadow: 0 0 6px rgba(208,227,127,0.7);
+  }
+  .turn-pip.last {
+    background: var(--terra);
+    box-shadow: 0 0 6px rgba(209,96,61,0.8);
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  /* TARGET PLAQUE & PROGRESS BAR */
+  .target-panel {
+    padding: 9px 12px 10px;
+    flex-shrink: 0;
+  }
+
+  .target-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .target-goal {
+    font-size: 16px;
+    color: var(--gold-light);
+  }
+
+  .target-pace {
+    font-size: 12px;
+    color: var(--lime);
+    font-weight: 800;
+    text-align: right;
+  }
+
+  .meter-track {
+    position: relative;
+    height: 18px;
+    background: var(--walnut-dark);
+    border: 2.5px solid var(--grey);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.65);
+  }
+
+  .meter-fill {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(180deg, var(--lime-light) 0%, var(--lime) 55%, var(--lime-edge) 100%);
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.65);
+  }
+
+  .meter-fill.close {
+    animation: meterGlow 1s ease-in-out infinite;
+  }
+
+  @keyframes meterGlow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.28); }
+  }
+
+  .meter-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--cream-text);
+    text-shadow: 0 1px 2px var(--grey), 0 0 3px var(--grey);
+    pointer-events: none;
+  }
+
+  /* HERO NUMBER STAGE */
+  .hero-stage {
+    position: relative;
+    flex: 1;
+    min-height: 138px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  #fxCanvas {
+    position: absolute;
+    inset: -30px -14px;
+    width: calc(100% + 28px);
+    height: calc(100% + 60px);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .float-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    overflow: visible;
+  }
+
+  .float-text {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: floatUp 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translate(-50%, 10px) scale(0.55); opacity: 0; }
+    18% { transform: translate(-50%, -18px) scale(1.18); opacity: 1; }
+    75% { transform: translate(-50%, -52px) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -82px) scale(0.92); opacity: 0; }
+  }
+
+  .hero-plaque-wrap {
+    perspective: 720px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero-plaque {
+    position: relative;
+    width: 92%;
+    max-width: 340px;
+    padding: 18px 16px 16px;
+    background: linear-gradient(170deg, #6E5035 0%, var(--walnut) 45%, var(--walnut-dark) 100%);
+    border: 4px solid var(--gold);
+    border-radius: 24px;
+    text-align: center;
+    box-shadow:
+      0 0 0 3.5px var(--grey),
+      0 10px 0 var(--grey-deep),
+      0 16px 26px rgba(0, 0, 0, 0.6),
+      inset 0 3px 0 rgba(255, 244, 206, 0.42),
+      inset 0 -5px 10px rgba(0, 0, 0, 0.45);
+    transform: rotateX(6deg);
+    animation: heroBob 3.4s ease-in-out infinite;
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .hero-plaque::before {
+    content: "";
+    position: absolute;
+    top: -45%;
+    left: -20%;
+    width: 140%;
+    height: 75%;
+    background: linear-gradient(175deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+    transform: rotate(-4deg);
+    pointer-events: none;
+  }
+
+  .hero-plaque.pop-grow { animation: plaquePop 0.42s cubic-bezier(0.22, 1.4, 0.36, 1); }
+  .hero-plaque.pop-hurt { animation: plaqueHurt 0.38s ease; }
+
+  @keyframes heroBob {
+    0%, 100% { transform: rotateX(6deg) translateY(0px); }
+    50% { transform: rotateX(6deg) translateY(-4px); }
+  }
+
+  @keyframes plaquePop {
+    0% { transform: rotateX(6deg) scale(1); }
+    35% { transform: rotateX(2deg) scale(1.1); }
+    100% { transform: rotateX(6deg) scale(1); }
+  }
+
+  @keyframes plaqueHurt {
+    0%, 100% { transform: rotateX(6deg) translateX(0); }
+    25% { transform: rotateX(6deg) translateX(-8px) rotate(-1.5deg); }
+    65% { transform: rotateX(6deg) translateX(7px) rotate(1.5deg); }
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .hero-number {
+    font-size: clamp(42px, 13vw, 62px);
+    line-height: 1.04;
+    color: var(--cream-text);
+    word-break: break-all;
+  }
+
+  .hero-number.gold { color: var(--gold-light); }
+  .hero-number.lime { color: var(--lime-light); }
+  .hero-number.terra { color: var(--terra-light); }
+
+  .trace-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 96%;
+    padding: 5px 12px;
+    min-height: 30px;
+    background: rgba(34, 29, 35, 0.85);
+    border: 2px solid var(--walnut-light);
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: var(--muted-text);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .trace-chip strong { color: var(--gold-light); }
+  .trace-chip.hidden { opacity: 0; pointer-events: none; }
+
+  .undo-pill {
+    position: absolute;
+    bottom: -2px;
+    right: 6px;
+    z-index: 8;
+    min-height: 38px;
+    padding: 5px 11px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+
+  /* FORECAST + MUTATION STRIP */
+  .mid-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .forecast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+  }
+
+  .forecast-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .forecast-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 2px solid var(--grey);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+  }
+  .forecast-badge.high { background: var(--lime); color: var(--grey); }
+  .forecast-badge.even { background: var(--gold); color: var(--grey); }
+  .forecast-badge.low { background: var(--terra); color: var(--cream-text); }
+  .forecast-badge.hidden { background: var(--grey-mid); color: var(--muted-text); }
+  .forecast-badge.crystal { background: var(--gold-light); color: var(--grey); animation: bossPulse 1.4s infinite; }
+
+  .forecast-desc {
+    font-size: 11.5px;
+    color: var(--muted-text);
+  }
+
+  .mut-strip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 48px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mut-strip::-webkit-scrollbar { display: none; }
+
+  .mut-empty {
+    font-size: 11.5px;
+    color: var(--muted-text);
+    padding: 0 6px;
+    opacity: 0.78;
+  }
+
+  .mut-medallion {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    border: 2.5px solid var(--grey);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 3px 0 var(--grey-deep);
+    transition: transform 0.12s ease;
+  }
+  .mut-medallion:active { transform: scale(0.92); }
+  .mut-medallion.common { background: linear-gradient(180deg, var(--walnut-tan), var(--walnut)); color: var(--cream-text); }
+  .mut-medallion.uncommon { background: linear-gradient(180deg, var(--lime-light), var(--lime)); color: var(--grey); }
+  .mut-medallion.rare { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--grey); }
+  .mut-medallion.cursed {
+    background: linear-gradient(180deg, var(--terra), var(--terra-dark));
+    color: var(--gold-light);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 3px 0 var(--grey-deep), 0 0 8px rgba(209,96,61,0.65);
+  }
+  .mut-medallion.disabled-boss {
+    opacity: 0.35;
+    filter: grayscale(0.8);
+  }
+  .mut-medallion.disabled-boss::after {
+    content: "X";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--terra-light);
+    font-size: 24px;
+    font-weight: 900;
+    text-shadow: 0 2px 2px var(--grey);
+  }
+  .mut-medallion.flash {
+    animation: medFlash 0.55s ease;
+  }
+  @keyframes medFlash {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.26); filter: brightness(1.4); }
+  }
+
+  /* MOVE BUTTONS */
+  .moves-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    padding-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  .move-btn {
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 6px 9px;
+    min-height: 98px;
+    border-radius: 18px;
+  }
+
+  .move-btn svg {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .move-name {
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+
+  .move-hint {
+    font-size: 10.5px;
+    font-weight: 800;
+    opacity: 0.88;
+    line-height: 1.15;
+  }
+
+  .move-btn.tut-pulse {
+    animation: tutRing 1.1s ease-in-out infinite;
+    z-index: 4;
+  }
+  .move-btn.tut-dim {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  @keyframes tutRing {
+    0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    50% { transform: translateY(-3px) scale(1.03); filter: brightness(1.14); }
+  }
+
+  /* TUTORIAL BANNER */
+  .tut-banner {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: max(62px, calc(var(--safe-top) + 56px));
+    z-index: 30;
+    padding: 10px 12px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    color: var(--grey);
+    border: 3px solid var(--grey);
+    border-radius: 15px;
+    box-shadow: 0 5px 0 var(--gold-edge), 0 10px 20px rgba(0,0,0,0.55);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .tut-banner.show { display: flex; }
+  .tut-skip {
+    background: var(--grey);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* SCREEN SHAKE */
+  .shake-sm { animation: shakeSm 0.25s ease; }
+  .shake-md { animation: shakeMd 0.35s ease; }
+  .shake-lg { animation: shakeLg 0.45s ease; }
+
+  @keyframes shakeSm {
+    0%,100%{transform:translate(0,0)} 25%{transform:translate(-3px,2px)} 75%{transform:translate(3px,-2px)}
+  }
+  @keyframes shakeMd {
+    0%,100%{transform:translate(0,0)} 20%{transform:translate(-6px,3px)} 50%{transform:translate(6px,-3px)} 80%{transform:translate(-4px,2px)}
+  }
+  @keyframes shakeLg {
+    0%,100%{transform:translate(0,0)} 15%{transform:translate(-9px,5px)} 35%{transform:translate(9px,-5px)} 55%{transform:translate(-7px,-3px)} 75%{transform:translate(6px,4px)}
+  }
+
+  /* OVERLAYS & MODALS */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, var(--safe-top)) 14px max(16px, var(--safe-bottom));
+    background: rgba(21, 17, 22, 0.84);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .overlay.show { display: flex; }
+
+  /* ROLL REVEAL OVERLAY */
+  .roll-stage {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .die-medallion {
+    width: 124px;
+    height: 124px;
+    border-radius: 30px;
+    background: linear-gradient(160deg, var(--gold-light) 0%, var(--gold) 52%, var(--gold-dark) 100%);
+    border: 5px solid var(--grey);
+    box-shadow:
+      inset 0 5px 0 rgba(255,255,255,0.55),
+      inset 0 -6px 0 rgba(0,0,0,0.28),
+      0 10px 0 var(--grey-deep),
+      0 18px 30px rgba(0,0,0,0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    color: var(--grey);
+    font-weight: 900;
+    will-change: transform;
+  }
+
+  .die-medallion.tumbling {
+    animation: dieTumble 0.42s linear infinite;
+  }
+  .die-medallion.landed {
+    animation: dieLand 0.42s cubic-bezier(0.22, 1.5, 0.36, 1);
+  }
+  .die-medallion.high { background: linear-gradient(160deg, var(--lime-light), var(--lime), var(--lime-edge)); }
+  .die-medallion.low { background: linear-gradient(160deg, var(--terra-light), var(--terra), var(--terra-edge)); color: var(--cream-text); }
+
+  @keyframes dieTumble {
+    0% { transform: rotate(-14deg) scale(0.92, 1.08) translateY(-6px); }
+    25% { transform: rotate(12deg) scale(1.08, 0.92) translateY(4px); }
+    50% { transform: rotate(-10deg) scale(0.95, 1.05) translateY(-4px); }
+    75% { transform: rotate(15deg) scale(1.06, 0.94) translateY(3px); }
+    100% { transform: rotate(-14deg) scale(0.92, 1.08) translateY(-6px); }
+  }
+  @keyframes dieLand {
+    0% { transform: scale(1.3, 0.72) translateY(10px); }
+    45% { transform: scale(0.88, 1.15) translateY(-10px); }
+    75% { transform: scale(1.06, 0.95) translateY(2px); }
+    100% { transform: scale(1, 1) translateY(0); }
+  }
+
+  .roll-mods {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    min-height: 26px;
+  }
+
+  .mod-tag {
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--walnut);
+    border: 2px solid var(--gold);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--gold-light);
+  }
+  .mod-tag.boss { border-color: var(--terra); color: var(--terra-light); }
+
+  .intervene-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .intervene-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* MUTATION PICK OVERLAY */
+  .pick-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
+
+  .round-summary-box {
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .summary-math {
+    display: flex;
+    justify-content: space-around;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted-text);
+  }
+  .summary-math strong {
+    display: block;
+    font-size: 14px;
+    color: var(--cream-text);
+  }
+
+  .cards-stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mut-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 3px solid var(--grey);
+    border-radius: 18px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    will-change: transform;
+  }
+  .mut-card:active { transform: scale(0.97) translateY(2px); }
+
+  .mut-card.common {
+    background: linear-gradient(180deg, var(--walnut-tan) 0%, var(--walnut) 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 5px 0 var(--walnut-dark), 0 8px 14px rgba(0,0,0,0.45);
+  }
+  .mut-card.uncommon {
+    background: linear-gradient(180deg, #98AE46 0%, #5B6B24 100%);
+    box-shadow: inset 0 2px 0 rgba(232,244,181,0.45), 0 5px 0 #343F12, 0 8px 14px rgba(0,0,0,0.45);
+  }
+  .mut-card.rare {
+    background: linear-gradient(160deg, var(--gold-light) 0%, var(--gold) 45%, #9B772B 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 5px 0 #664D18, 0 8px 16px rgba(221,185,103,0.35);
+  }
+  .mut-card.rare::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    left: -60%;
+    width: 45%;
+    height: 160%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.48), transparent);
+    transform: skewX(-22deg);
+    animation: shimmerSweep 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shimmerSweep {
+    0% { left: -60%; }
+    45%, 100% { left: 135%; }
+  }
+
+  .mut-card.cursed {
+    background: linear-gradient(180deg, #8B3119 0%, #4A180D 100%);
+    border-color: var(--terra);
+    box-shadow: inset 0 2px 0 rgba(232,130,97,0.35), 0 5px 0 #260B06, 0 0 18px rgba(209,96,61,0.6);
+    animation: cursedPulse 2s ease-in-out infinite;
+  }
+  @keyframes cursedPulse {
+    0%, 100% { box-shadow: inset 0 2px 0 rgba(232,130,97,0.35), 0 5px 0 #260B06, 0 0 12px rgba(209,96,61,0.45); }
+    50% { box-shadow: inset 0 2px 0 rgba(232,130,97,0.45), 0 5px 0 #260B06, 0 0 22px rgba(209,96,61,0.85); }
+  }
+
+  .card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: var(--walnut-dark);
+    border: 2.5px solid var(--grey);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--gold-light);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.55);
+  }
+  .mut-card.rare .card-icon { background: var(--grey); color: var(--gold-light); }
+  .mut-card.uncommon .card-icon { color: var(--lime-light); }
+  .mut-card.cursed .card-icon { background: var(--grey-deep); color: var(--terra-light); border-color: var(--terra); }
+
+  .card-body { flex: 1; min-width: 0; }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .card-name { font-size: 16px; color: var(--cream-text); }
+  .card-rarity {
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--grey);
+    color: var(--cream-text);
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .mut-card.uncommon .card-rarity { color: var(--lime); }
+  .mut-card.rare .card-rarity { color: var(--gold-light); }
+  .mut-card.cursed .card-rarity { background: var(--terra); color: var(--cream-text); }
+
+  .card-desc {
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--cream-text);
+    font-weight: 700;
+  }
+
+  /* MODAL SHEET (Settings, Detail, Trace, How To Play, Collection, Run Over, Debug) */
+  .modal-card {
+    width: 100%;
+    max-width: 396px;
+    max-height: 86dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .modal-scroll {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-right: 2px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-cell {
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .stat-label { font-size: 10.5px; color: var(--muted-text); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-val { font-size: 20px; color: var(--gold-light); margin-top: 2px; }
+
+  .near-miss-banner {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--terra), var(--terra-dark));
+    border: 2.5px solid var(--gold);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--cream-text);
+  }
+
+  /* COLLECTION GRID */
+  .col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .col-item {
+    padding: 9px;
+    border-radius: 13px;
+    border: 2px solid var(--grey);
+    background: var(--walnut-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .col-item.locked {
+    opacity: 0.52;
+    filter: grayscale(0.8);
+  }
+  .col-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .col-name { font-size: 12.5px; font-weight: 900; color: var(--cream-text); line-height: 1.15; }
+  .col-desc { font-size: 11px; color: var(--muted-text); line-height: 1.25; }
+
+  /* SETTINGS TOGGLES */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+  }
+
+  .toggle-btn {
+    min-width: 68px;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 2.5px solid var(--grey);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .toggle-btn.on { background: var(--lime); color: var(--grey); }
+  .toggle-btn.off { background: var(--grey-mid); color: var(--muted-text); }
+
+  /* TOAST */
+  .toast {
+    position: absolute;
+    top: max(12px, var(--safe-top));
+    left: 50%;
+    transform: translate(-50%, -120px);
+    z-index: 90;
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    color: var(--grey);
+    border: 3px solid var(--grey);
+    font-size: 12.5px;
+    font-weight: 900;
+    box-shadow: 0 5px 0 var(--gold-edge), 0 10px 20px rgba(0,0,0,0.55);
+    transition: transform 0.3s cubic-bezier(0.22, 1.3, 0.36, 1);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  /* DEBUG PANEL */
+  .debug-pre {
+    background: var(--grey-deep);
+    color: var(--lime);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 10px;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    margin: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 2px solid var(--walnut-light);
+  }
+  .debug-input, .debug-select {
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--gold);
+    background: var(--grey-deep);
+    color: var(--cream-text);
+    font-family: var(--font-display);
+    font-size: 13px;
+  }
+
+  .boss-intro-banner {
+    width: 100%;
+    max-width: 340px;
+    padding: 20px 16px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--terra) 0%, var(--terra-dark) 100%);
+    border: 4px solid var(--gold);
+    border-radius: 22px;
+    box-shadow: 0 0 0 3px var(--grey), 0 12px 30px rgba(0,0,0,0.7);
+  }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="bg-motes" id="bgMotes"></div>
+
+<div class="app-shell" id="appShell">
+  <div class="toast" id="toast">Unlocked!</div>
+
+  <!-- ================= TITLE SCREEN ================= -->
+  <section class="screen title-screen active" id="screenTitle">
+    <div class="logo-wrap" id="logoTap" aria-label="NUMERON title">
+      <div class="logo-badge">
+        <div class="logo-title txt-outline-lg">NUMERON</div>
+        <div class="logo-sub txt-outline">Bet · Roll · Mutate</div>
+      </div>
+    </div>
+
+    <div class="panel panel-rivets title-showcase">
+      <p class="title-tagline">
+        One living number. Commit to a move <strong>before</strong> the die lands. Stack wild mutations until the rules break.
+      </p>
+      <div class="inset-tray daily-pill" id="dailySummaryPill">
+        <span>DAILY SEED · <strong id="dailyDateLabel">----</strong></span>
+        <span id="dailyBestLabel">No run yet</span>
+      </div>
+    </div>
+
+    <div class="title-actions">
+      <button class="btn btn-lime" id="btnContinue" style="display:none;">
+        <span class="txt-dark-clean">CONTINUE RUN</span>
+      </button>
+      <button class="btn btn-gold" id="btnNewRun">
+        <span class="txt-dark-clean">NEW RUN</span>
+      </button>
+      <button class="btn btn-terra" id="btnDailyRun">
+        <span class="txt-outline">DAILY SEED RUN</span>
+      </button>
+      <div class="title-row">
+        <button class="btn btn-walnut btn-sm" id="btnCollection">
+          <span class="txt-outline">COLLECTION</span>
+        </button>
+        <button class="btn btn-walnut btn-sm" id="btnHowToPlay">
+          <span class="txt-outline">HOW TO PLAY</span>
+        </button>
+      </div>
+      <button class="btn btn-walnut btn-sm" id="btnTitleSettings">
+        <span class="txt-outline">SETTINGS</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= MAIN RUN SCREEN ================= -->
+  <section class="screen run-screen" id="screenRun">
+    <!-- Tutorial Banner -->
+    <div class="tut-banner" id="tutBanner">
+      <span id="tutText">Pick a move first!</span>
+      <button class="tut-skip" id="tutSkipBtn">SKIP</button>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="panel stage-badge" id="stageBadge">
+        <span class="txt-outline" id="stageText">S1 · R1</span>
+      </div>
+      <div class="round-banner small" id="roundBanner">
+        <span id="roundBannerIcon"></span>
+        <span id="roundBannerText">SMALL ROUND</span>
+      </div>
+      <div class="panel turns-badge" id="turnsBadge">
+        <span>TURNS</span>
+        <div class="turns-pips" id="turnsPips"></div>
+      </div>
+      <button class="btn btn-walnut icon-btn" id="btnRunSettings" aria-label="Settings"></button>
+    </header>
+
+    <!-- Target Plaque & Growth Meter -->
+    <section class="panel panel-rivets target-panel">
+      <div class="target-top">
+        <div class="target-goal txt-outline num-tabular" id="targetText">REACH 12</div>
+        <div class="target-pace num-tabular" id="paceText">Need ~x1.4 / turn</div>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="meterFill"></div>
+        <div class="meter-pct num-tabular" id="meterPct">0%</div>
+      </div>
+    </section>
+
+    <!-- Center Hero Number -->
+    <main class="hero-stage">
+      <canvas id="fxCanvas"></canvas>
+      <div class="float-layer" id="floatLayer"></div>
+
+      <div class="hero-plaque-wrap">
+        <div class="hero-plaque" id="heroPlaque">
+          <div class="hero-label">YOUR NUMBER</div>
+          <div class="hero-number txt-outline-lg num-tabular" id="heroNumber">5</div>
+        </div>
+      </div>
+
+      <button class="trace-chip hidden" id="traceChip" type="button">
+        <span id="traceSummary">Last move details</span>
+      </button>
+
+      <button class="btn btn-gold undo-pill" id="btnSafetyUndo" style="display:none;">
+        <span class="txt-dark-clean">UNDO TURN</span>
+      </button>
+    </main>
+
+    <!-- Forecast & Active Mutations -->
+    <section class="mid-strip">
+      <div class="panel forecast-row">
+        <div class="forecast-left">
+          <div class="forecast-badge even" id="forecastBadge">EVEN</div>
+          <div class="forecast-desc" id="forecastDesc">Rolls are balanced (1–9)</div>
+        </div>
+      </div>
+      <div class="inset-tray mut-strip" id="mutStrip">
+        <div class="mut-empty">No mutations yet — clear rounds to evolve!</div>
+      </div>
+    </section>
+
+    <!-- Move Buttons -->
+    <footer class="moves-grid">
+      <button class="btn btn-lime move-btn" id="btnMoveGrow" data-move="grow">
+        <span id="iconGrow"></span>
+        <span class="move-name txt-dark-clean">GROW</span>
+        <span class="move-hint txt-dark-clean" id="hintGrow">+10% to +90%</span>
+      </button>
+      <button class="btn btn-gold move-btn" id="btnMoveMult" data-move="multiply">
+        <span id="iconMult"></span>
+        <span class="move-name txt-dark-clean">MULTIPLY</span>
+        <span class="move-hint txt-dark-clean" id="hintMult">x0.33 to x3</span>
+      </button>
+      <button class="btn btn-terra move-btn" id="btnMoveTwist" data-move="twist">
+        <span id="iconTwist"></span>
+        <span class="move-name txt-outline">TWIST</span>
+        <span class="move-hint" id="hintTwist">Digit tricks</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ================= BOSS INTRO OVERLAY ================= -->
+  <div class="overlay" id="overlayBoss">
+    <div class="boss-intro-banner">
+      <div id="bossIntroIcon" style="margin-bottom:8px;"></div>
+      <div style="font-size:12px;letter-spacing:0.16em;color:var(--gold-light);font-weight:900;">BOSS ROUND</div>
+      <div class="txt-outline-lg" id="bossIntroName" style="font-size:28px;margin:4px 0 8px;">THE GLOOM</div>
+      <div class="inset-tray" style="padding:10px 12px;font-size:14px;line-height:1.35;margin-bottom:14px;" id="bossIntroRule">
+        Rolls can never exceed 7.
+      </div>
+      <button class="btn btn-gold" id="btnBossAccept" style="width:100%;">
+        <span class="txt-dark-clean">FACE THE BOSS</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= ROLL REVEAL OVERLAY ================= -->
+  <div class="overlay" id="overlayRoll">
+    <div class="roll-stage" id="rollTapArea">
+      <div class="txt-outline" id="rollMoveLabel" style="font-size:16px;color:var(--gold-light);letter-spacing:0.08em;">COMMITTED: GROW</div>
+      <div class="die-medallion tumbling" id="dieMedallion">?</div>
+      <div class="txt-outline" id="rollSubtitle" style="font-size:15px;color:var(--cream-text);">Rolling...</div>
+      <div class="roll-mods" id="rollMods"></div>
+      <div class="intervene-box" id="interveneBox" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ================= MUTATION PICK OVERLAY ================= -->
+  <div class="overlay" id="overlayPick">
+    <div class="pick-shell">
+      <div class="panel panel-rivets round-summary-box">
+        <div class="txt-outline" id="pickHeaderTitle" style="font-size:20px;color:var(--lime);">ROUND CLEARED!</div>
+        <div class="summary-math" id="pickSummaryMath"></div>
+      </div>
+
+      <div class="txt-outline" style="text-align:center;font-size:15px;color:var(--gold-light);letter-spacing:0.06em;">
+        CHOOSE 1 PERMANENT MUTATION
+      </div>
+
+      <div class="cards-stack" id="pickCards"></div>
+    </div>
+  </div>
+
+  <!-- ================= RUN OVER / VICTORY OVERLAY ================= -->
+  <div class="overlay" id="overlayEnd">
+    <div class="panel panel-rivets modal-card">
+      <div style="text-align:center;">
+        <div class="txt-outline-lg" id="endTitle" style="font-size:30px;color:var(--terra-light);">RUN OVER</div>
+        <div id="endSubtitle" style="font-size:13px;color:var(--muted-text);margin-top:2px;">Stage 1 · Boss Round</div>
+      </div>
+
+      <div class="near-miss-banner" id="endNearMiss" style="display:none;">Missed by 7%!</div>
+
+      <div class="stat-grid">
+        <div class="inset-tray stat-cell">
+          <div class="stat-label">Peak Number</div>
+          <div class="stat-val txt-outline num-tabular" id="endPeak">0</div>
+        </div>
+        <div class="inset-tray stat-cell">
+          <div class="stat-label">Best Turn</div>
+          <div class="stat-val txt-outline num-tabular" id="endBestTurn">x1.0</div>
+        </div>
+        <div class="inset-tray stat-cell">
+          <div class="stat-label">Stage Reached</div>
+          <div class="stat-val txt-outline" id="endStage">1 / 8</div>
+        </div>
+        <div class="inset-tray stat-cell">
+          <div class="stat-label">Mutations</div>
+          <div class="stat-val txt-outline" id="endMutCount">0</div>
+        </div>
+      </div>
+
+      <div class="inset-tray" style="padding:8px 10px;max-height:92px;overflow-y:auto;">
+        <div style="font-size:10.5px;color:var(--muted-text);margin-bottom:4px;text-transform:uppercase;">Mutations Held</div>
+        <div id="endMutList" style="font-size:12px;color:var(--cream-text);line-height:1.4;">None</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
+        <button class="btn btn-lime" id="btnEndless" style="display:none;">
+          <span class="txt-dark-clean">ENTER ENDLESS MODE</span>
+        </button>
+        <button class="btn btn-gold" id="btnRetry">
+          <span class="txt-dark-clean">INSTANT RETRY</span>
+        </button>
+        <button class="btn btn-walnut btn-sm" id="btnEndTitle">
+          <span class="txt-outline">BACK TO TITLE</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GENERIC MODAL (Settings / HowTo / Collection / Detail / Trace / Debug) ================= -->
+  <div class="overlay" id="overlayModal">
+    <div class="panel panel-rivets modal-card">
+      <div class="modal-head">
+        <div class="txt-outline" id="modalTitle" style="font-size:19px;color:var(--gold-light);">MODAL</div>
+        <button class="btn btn-terra btn-sm" id="btnCloseModal" style="min-height:38px;padding:4px 12px;">
+          <span class="txt-outline">CLOSE</span>
+        </button>
+      </div>
+      <div class="modal-scroll" id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. CONFIG — ALL BALANCE & GAMEPLAY CONSTANTS IN ONE PLACE
+   * ===================================================================== */
+  const CONFIG = {
+    startNumber: 5,
+    maxSafeNumber: 1e300,
+    stagesToWin: 8,
+    roundsPerStage: ['small', 'big', 'boss'],
+    defaultTurns: 3,
+    overtimeBossBonusTurns: 1,
+
+    // Moves
+    growBasePerPoint: 0.10,
+    growCompoundPerPoint: 0.12,
+    snowballPerGrow: 0.05,
+    multiplyDivisor: 3,
+    twistSingleDigitPerPoint: 0.05,
+    twistTable: [
+      null,
+      'Swap first & last digit',
+      'Rotate digits left',
+      'Rotate digits right',
+      'Sort digits ascending',
+      'Swap first two digits',
+      'Swap last two digits',
+      'Reverse digits',
+      'Sort digits descending',
+      'Move largest digit to front'
+    ],
+
+    // Forecasts (weights 25/50/25 implemented via 4-card bag per round)
+    forecastBag: ['low', 'even', 'even', 'high'],
+    rollWeights: {
+      low:  [4, 4, 3, 3, 2, 2, 1, 1, 1],
+      even: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+      high: [1, 1, 1, 2, 2, 3, 3, 4, 4]
+    },
+
+    // Targets (tuned via built-in simulator toward ~90% Small / ~75% Big / ~55% Boss / 10-20% Full Run)
+    baseGrowthMult: {
+      small: 1.95,
+      big:   2.70,
+      boss:  3.85
+    },
+    stageCreep: 0.06, // +6% per stage (Stage 1 = 1.00x)
+    stageFloors: [12, 30, 75, 180, 420, 1000, 2400, 5500],
+    floorRoundFactor: { small: 0.8, big: 1.0, boss: 1.3 },
+
+    // Round Resolution
+    overflowKeepBase: 0.25,
+    overflowKeepOvergrowth: 0.50,
+    roundEndTaxBase: 0.10,
+    phoenixNearMissThreshold: 0.10,
+    nearMissFeedbackThreshold: 0.10,
+
+    // Mutations
+    allowStacking: false,
+    maxLuckRemovers: 2,
+    cursedOfferChance: 0.25,
+    offerWeights: {
+      early: { common: 75, uncommon: 23, rare: 2 },   // Stages 1-2
+      mid:   { common: 30, uncommon: 55, rare: 15 },  // Stages 3-5
+      late:  { common: 15, uncommon: 50, rare: 35 }   // Stages 6+
+    },
+
+    // Specific Mutation Values
+    loadedDiceMin: 3,
+    openingGambitMin: 5,
+    slowBurnMin: 4,
+    slowBurnMax: 7,
+    bigBangBonus: 1,
+    devilsBargainBonus: 2,
+    glassCannonBonus: 3,
+    hungryDrain: 0.05,
+    doubleOrNothingPenalty: 0.10
+  };
+
+  /* =====================================================================
+   * 2. INLINE SVG ICON LIBRARY (No emojis, crisp geometric game icons)
+   * ===================================================================== */
+  const ICONS = {
+    grow: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>',
+    multiply: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>',
+    twist: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c3-4 13-4 16 0"/><path d="M17 6l3 3-3 3"/><path d="M20 15c-3 4-13 4-16 0"/><path d="M7 18l-3-3 3-3"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    crown: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18zm1 2h16v2H4v-2z"/></svg>',
+    die: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 3l8 3.5v6c0 4.5-3.2 7.5-8 9-4.8-1.5-8-4.5-8-9v-6L12 3z"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2c2.5 3.6 6 6.2 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.7 2.8-6.4-.2 1.8.6 3.1 1.7 3.7C10.2 7.4 10.9 4.5 12 2z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+    burst: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2l2.3 5.8L20 5l-2.8 5.7L23 12l-5.8 2.3L20 20l-5.7-2.8L12 23l-2.3-5.8L4 20l2.8-5.7L1 12l5.8-2.3L4 4l5.7 2.8z"/></svg>',
+    coins: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="7" rx="7" ry="3.2"/><path d="M5 7v5c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2V7"/><path d="M5 12v5c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2v-5"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+    mirror: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 3v18"/><path d="M4 8l4 4-4 4"/><path d="M20 8l-4 4 4 4"/></svg>',
+    thumb: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>',
+    wind: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    snow: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="15" r="6"/><circle cx="12" cy="6.5" r="3.5"/></svg>',
+    alchemy: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L4.5 19a1.8 1.8 0 0 0 1.6 2.6h11.8A1.8 1.8 0 0 0 19.5 19L14 8.5V3"/></svg>',
+    echo: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="9" cy="12" r="4"/><path d="M15.5 7.5a7 7 0 0 1 0 9"/><path d="M18.8 4.8a11 11 0 0 1 0 14.4"/></svg>',
+    skull: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 5 3 6v3h10v-3c1.5-1 3-3 3-6a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="15" cy="11" r="1.5" fill="currentColor"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+  };
+
+  /* =====================================================================
+   * 3. BOSS REGISTRY (7 Bosses)
+   * ===================================================================== */
+  const BOSSES = [
+    { id: 'capped',        name: 'The Capped',        rule: 'Growth per turn is capped at x2.', icon: 'shield' },
+    { id: 'tax_collector', name: 'The Tax Collector', rule: 'This round\'s end tax is doubled.', icon: 'coins' },
+    { id: 'gloom',         name: 'The Gloom',         rule: 'Rolls can never exceed 7.', icon: 'skull' },
+    { id: 'hexer',         name: 'The Hexer',         rule: 'Twist is disabled this round.', icon: 'twist' },
+    { id: 'thief',         name: 'The Thief',         rule: 'Your highest-rarity mutation is switched off.', icon: 'lock' },
+    { id: 'fickle',        name: 'The Fickle',        rule: 'The roll forecast is hidden.', icon: 'eye' },
+    { id: 'gambler',       name: 'The Gambler',       rule: 'Multiply only; Grow and Twist are disabled.', icon: 'die' }
+  ];
+  const BOSS_MAP = Object.fromEntries(BOSSES.map(b => [b.id, b]));
+
+  /* =====================================================================
+   * 4. MUTATION REGISTRY (All 28 Mutations across 4 Rarities)
+   * ===================================================================== */
+  const RARITY_ORDER = { common: 1, uncommon: 2, rare: 3, cursed: 4 };
+
+  const MUTATIONS = [
+    // COMMON (7)
+    { id: 'loaded_dice', name: 'Loaded Dice', rarity: 'common', icon: 'die',
+      desc: 'Minimum roll is 3.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'compound_interest', name: 'Compound Interest', rarity: 'common', icon: 'coins',
+      desc: 'Grow gives +12% per roll point instead of +10%.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'fat_fingers', name: 'Fat Fingers', rarity: 'common', icon: 'multiply',
+      desc: 'A Multiply roll of 1 counts as 2.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'cushion', name: 'Cushion', rarity: 'common', icon: 'shield',
+      desc: 'The round-end tax is halved.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'opening_gambit', name: 'Opening Gambit', rarity: 'common', icon: 'grow',
+      desc: 'Turn 1 of every round can\'t roll below 5.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'rain_check', name: 'Rain Check', rarity: 'common', icon: 'wind',
+      desc: 'After a roll of 1 or 2, the next turn\'s minimum roll is +1.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'mirror_image', name: 'Mirror Image', rarity: 'common', icon: 'mirror',
+      desc: 'After a Twist roll is revealed, you may choose to reverse the digits instead.', starter: true, unlockHint: 'Starter pool' },
+
+    // UNCOMMON (9)
+    { id: 'hot_streak', name: 'Hot Streak', rarity: 'uncommon', icon: 'flame',
+      desc: 'Rolling 7+ raises the next roll\'s minimum by 1 (stacks within a round).', starter: true, unlockHint: 'Starter pool' },
+    { id: 'fates_thumb', name: 'Fate\'s Thumb', rarity: 'uncommon', icon: 'thumb', luckRemover: true,
+      desc: 'Once per round, nudge a roll up or down by 1.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'second_wind', name: 'Second Wind', rarity: 'uncommon', icon: 'wind', luckRemover: true,
+      desc: 'Once per round, reroll a roll you don\'t like.', starter: false, unlockHint: 'Reach Stage 2',
+      unlockCheck: (meta, run) => run.stage >= 2 },
+    { id: 'snowball', name: 'Snowball', rarity: 'uncommon', icon: 'snow',
+      desc: 'Each Grow in a round makes the next Grow +5% stronger.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'big_bang', name: 'Big Bang', rarity: 'uncommon', icon: 'burst',
+      desc: 'Multiply adds +1 to the roll.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'slow_burn', name: 'Slow Burn', rarity: 'uncommon', icon: 'flame',
+      desc: 'All rolls are between 4 and 7.', starter: false, unlockHint: 'Clear 3 rounds total',
+      unlockCheck: (meta) => meta.stats.roundsCleared >= 3 },
+    { id: 'overgrowth', name: 'Overgrowth', rarity: 'uncommon', icon: 'grow',
+      desc: 'Keep 50% of overflow instead of 25%.', starter: false, unlockHint: 'Reach number 100',
+      unlockCheck: (meta, run) => run.peakNumber >= 100 },
+    { id: 'digit_alchemist', name: 'Digit Alchemist', rarity: 'uncommon', icon: 'alchemy',
+      desc: 'Twist never makes your number smaller.', starter: true, unlockHint: 'Starter pool' },
+    { id: 'last_gasp', name: 'Last Gasp', rarity: 'uncommon', icon: 'clock',
+      desc: 'Your final turn each round counts double (move applies twice).', starter: false, unlockHint: 'Clear a Big round',
+      unlockCheck: (meta) => meta.stats.bigCleared >= 1 },
+
+    // RARE (8)
+    { id: 'echo_chamber', name: 'Echo Chamber', rarity: 'rare', icon: 'echo',
+      desc: 'Your first move each round happens twice (with the same roll).', starter: false, unlockHint: 'Beat Stage 1 Boss',
+      unlockCheck: (meta) => meta.stats.bossesCleared >= 1 },
+    { id: 'critical_mass', name: 'Critical Mass', rarity: 'rare', icon: 'burst',
+      desc: 'Multiply on a roll of 9 also triggers a free Grow.', starter: false, unlockHint: 'Beat Stage 1 Boss',
+      unlockCheck: (meta) => meta.stats.bossesCleared >= 1 },
+    { id: 'double_or_nothing', name: 'Double or Nothing', rarity: 'rare', icon: 'die',
+      desc: 'Multiply rolls 2 dice & keeps higher, but a 1 on either costs 10%.', starter: false, unlockHint: 'Reach Stage 2',
+      unlockCheck: (meta, run) => run.stage >= 2 },
+    { id: 'wildcard', name: 'Wildcard', rarity: 'rare', icon: 'twist',
+      desc: 'Twist also performs a free Grow with its roll.', starter: false, unlockHint: 'Use Twist 3 times',
+      unlockCheck: (meta) => meta.stats.twistsUsed >= 3 },
+    { id: 'safety_net', name: 'Safety Net', rarity: 'rare', icon: 'shield', luckRemover: true,
+      desc: 'Once per round, undo a bad turn.', starter: false, unlockHint: 'Beat Stage 2 Boss',
+      unlockCheck: (meta, run) => run.stage >= 3 || meta.stats.bossesCleared >= 2 },
+    { id: 'crystal_ball', name: 'Crystal Ball', rarity: 'rare', icon: 'eye', luckRemover: true,
+      desc: 'On the last turn of each round, you see the roll before committing.', starter: false, unlockHint: 'Reach Stage 3',
+      unlockCheck: (meta, run) => run.stage >= 3 },
+    { id: 'phoenix', name: 'Phoenix', rarity: 'rare', icon: 'flame',
+      desc: 'Once per run, if you miss the target by less than 10%, you survive.', starter: false, unlockHint: 'Reach number 1,000',
+      unlockCheck: (meta, run) => run.peakNumber >= 1000 },
+    { id: 'overtime', name: 'Overtime', rarity: 'rare', icon: 'clock',
+      desc: 'Boss rounds get a 4th turn.', starter: false, unlockHint: 'Beat 2 Bosses total',
+      unlockCheck: (meta) => meta.stats.bossesCleared >= 2 },
+
+    // CURSED (4)
+    { id: 'devils_bargain', name: 'Devil\'s Bargain', rarity: 'cursed', icon: 'skull',
+      desc: 'All rolls +2 (max 9), but the round-end tax is doubled.', starter: false, unlockHint: 'Beat Stage 1 Boss',
+      unlockCheck: (meta) => meta.stats.bossesCleared >= 1 },
+    { id: 'glass_cannon', name: 'Glass Cannon', rarity: 'cursed', icon: 'burst',
+      desc: 'Multiply gets +3 to the roll, but a roll of 1 halves your number.', starter: false, unlockHint: 'Reach Stage 2',
+      unlockCheck: (meta, run) => run.stage >= 2 },
+    { id: 'gamblers_ruin', name: 'Gambler\'s Ruin', rarity: 'cursed', icon: 'die',
+      desc: 'Rolls are only ever 1 or 9.', starter: false, unlockHint: 'Reach Stage 3',
+      unlockCheck: (meta, run) => run.stage >= 3 },
+    { id: 'hungry_number', name: 'Hungry Number', rarity: 'cursed', icon: 'flame',
+      desc: 'Grow is doubled, but you lose 5% at the start of every turn.', starter: false, unlockHint: 'Reach number 500',
+      unlockCheck: (meta, run) => run.peakNumber >= 500 }
+  ];
+  const MUT_MAP = Object.fromEntries(MUTATIONS.map(m => [m.id, m]));
+
+  /* =====================================================================
+   * 5. SEEDED PRNG (Mulberry32) & NUMBER FORMATTING
+   * ===================================================================== */
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function nextPRNG(stateObj) {
+    stateObj.seed = (stateObj.seed + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(stateObj.seed ^ (stateObj.seed >>> 15), 1 | stateObj.seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function randInt(rng, min, max) {
+    return min + Math.floor(nextPRNG(rng) * (max - min + 1));
+  }
+
+  function shuffleArray(rng, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(nextPRNG(rng) * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function weightedPick(rng, weights) {
+    let total = 0;
+    for (let i = 0; i < weights.length; i++) total += weights[i];
+    let r = nextPRNG(rng) * total;
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return i;
+    }
+    return weights.length - 1;
+  }
+
+  function clampSafe(n) {
+    if (!Number.isFinite(n) || n >= CONFIG.maxSafeNumber) return CONFIG.maxSafeNumber;
+    if (n < 1) return 1;
+    return Math.round(n);
+  }
+
+  function formatNumber(n) {
+    if (!Number.isFinite(n) || n >= CONFIG.maxSafeNumber) return 'ENORMOUS';
+    const v = Math.max(1, Math.round(n));
+    if (v < 1e6) return v.toLocaleString('en-US');
+    if (v < 1e9) return (v / 1e6).toFixed(v < 1e7 ? 2 : 1).replace(/\.0+$/, '') + 'M';
+    if (v < 1e12) return (v / 1e9).toFixed(v < 1e10 ? 2 : 1).replace(/\.0+$/, '') + 'B';
+    if (v < 1e15) return (v / 1e12).toFixed(v < 1e13 ? 2 : 1).replace(/\.0+$/, '') + 'T';
+    return v.toExponential(2).replace('+', '');
+  }
+
+  function roundCleanTarget(val) {
+    if (!Number.isFinite(val) || val >= CONFIG.maxSafeNumber) return CONFIG.maxSafeNumber;
+    if (val < 10) return Math.ceil(val);
+    const exp = Math.floor(Math.log10(val));
+    const mag = Math.pow(10, Math.max(0, exp - 1));
+    return Math.min(CONFIG.maxSafeNumber, Math.ceil(val / mag) * mag);
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  /* =====================================================================
+   * 6. PURE HEADLESS GAME ENGINE (Runs identically in UI and Simulator)
+   * ===================================================================== */
+  const Engine = {
+    createRun({ seed, mode = 'normal', unlockedIds = null, tutorial = false } = {}) {
+      const s = seed != null ? (seed >>> 0) : ((Date.now() ^ (Math.random() * 0xffffffff)) >>> 0);
+      const run = {
+        seed: s,
+        rng: { seed: s },
+        mode, // 'normal' | 'daily' | 'sim'
+        tutorial,
+        tutorialStep: tutorial ? 1 : 0,
+        endless: false,
+        stage: 1,
+        roundIdx: 0, // 0=small, 1=big, 2=boss
+        number: CONFIG.startNumber,
+        roundStartNumber: CONFIG.startNumber,
+        target: 10,
+        turnsTotal: CONFIG.defaultTurns,
+        turnIndex: 0, // 0-based current turn
+        mutations: [], // array of mutation ids
+        usedBosses: [],
+        bossId: null,
+        disabledMutationId: null, // from The Thief
+        phoenixUsed: false,
+        forecastBag: [],
+        currentForecast: 'even',
+        crystalRoll: null, // pre-rolled on last turn if Crystal Ball active
+        roundFlags: null,
+        peakNumber: CONFIG.startNumber,
+        bestTurnMult: 1,
+        lastTrace: [],
+        lastSummary: '',
+        turnSnapshot: null,
+        phase: 'playing', // 'playing' | 'pick' | 'victory' | 'gameover'
+        pendingOffers: [],
+        lastRoundClearInfo: null,
+        unlockedPool: unlockedIds ? Array.from(unlockedIds) : null
+      };
+      this.startRound(run);
+      return run;
+    },
+
+    hasMut(run, id) {
+      if (!run.mutations.includes(id)) return false;
+      if (run.disabledMutationId && run.disabledMutationId === id) return false;
+      return true;
+    },
+
+    isBoss(run, bossId) {
+      return run.bossId === bossId;
+    },
+
+    roundType(run) {
+      return CONFIG.roundsPerStage[run.roundIdx];
+    },
+
+    computeTarget(stage, roundType, startNum) {
+      const creep = 1 + CONFIG.stageCreep * (stage - 1);
+      const mult = CONFIG.baseGrowthMult[roundType] * creep;
+      const baseFloor = stage <= CONFIG.stageFloors.length
+        ? CONFIG.stageFloors[stage - 1]
+        : CONFIG.stageFloors[CONFIG.stageFloors.length - 1] * Math.pow(2.3, stage - CONFIG.stageFloors.length);
+      const floor = Math.ceil(baseFloor * CONFIG.floorRoundFactor[roundType]);
+      const raw = Math.max(floor, Math.ceil(startNum * mult));
+      return roundCleanTarget(raw);
+    },
+
+    pickBoss(run) {
+      let pool = BOSSES.filter(b => !run.usedBosses.includes(b.id));
+      if (pool.length === 0) {
+        run.usedBosses = [];
+        pool = BOSSES.slice();
+      }
+      const chosen = pool[randInt(run.rng, 0, pool.length - 1)];
+      run.usedBosses.push(chosen.id);
+      return chosen.id;
+    },
+
+    selectThiefTarget(run) {
+      // Target highest-rarity non-Cursed mutation so The Thief never accidentally helps by disabling a curse
+      const nonCursed = run.mutations.filter(id => MUT_MAP[id].rarity !== 'cursed');
+      const candidates = nonCursed.length ? nonCursed : run.mutations;
+      if (!candidates.length) return null;
+      let best = candidates[0];
+      for (const id of candidates) {
+        if (RARITY_ORDER[MUT_MAP[id].rarity] > RARITY_ORDER[MUT_MAP[best].rarity]) best = id;
+      }
+      return best;
+    },
+
+    startRound(run) {
+      const rType = this.roundType(run);
+      run.roundStartNumber = run.number;
+      run.bossId = (rType === 'boss') ? this.pickBoss(run) : null;
+      run.disabledMutationId = (run.bossId === 'thief') ? this.selectThiefTarget(run) : null;
+
+      run.turnsTotal = CONFIG.defaultTurns + ((rType === 'boss' && this.hasMut(run, 'overtime')) ? CONFIG.overtimeBossBonusTurns : 0);
+      run.turnIndex = 0;
+      run.target = this.computeTarget(run.stage, rType, run.number);
+      run.forecastBag = shuffleArray(run.rng, CONFIG.forecastBag);
+      run.roundFlags = {
+        growsUsed: 0,
+        rainCheckActive: false,
+        hotStreakBonus: 0,
+        fatesThumbUsed: false,
+        secondWindUsed: false,
+        safetyNetUsed: false
+      };
+      run.turnSnapshot = null;
+      run.crystalRoll = null;
+      run.phase = 'playing';
+      this.prepareTurn(run);
+    },
+
+    drawForecast(run) {
+      if (run.tutorial && run.stage === 1 && run.roundIdx === 0 && run.turnIndex === 1) {
+        return 'high'; // Teaches HIGH forecast -> Multiply on tutorial step 2
+      }
+      if (!run.forecastBag.length) {
+        run.forecastBag = shuffleArray(run.rng, CONFIG.forecastBag);
+      }
+      return run.forecastBag.pop();
+    },
+
+    prepareTurn(run) {
+      run.currentForecast = this.drawForecast(run);
+      run.crystalRoll = null;
+      const isLastTurn = (run.turnIndex === run.turnsTotal - 1);
+      if (isLastTurn && this.hasMut(run, 'crystal_ball')) {
+        // Pre-roll base value for Crystal Ball preview (move-specific bonuses still apply on commit)
+        run.crystalRoll = this.generateBaseRoll(run, 'generic');
+      }
+    },
+
+    getAllowedMoves(run) {
+      const allowed = { grow: true, multiply: true, twist: true };
+      if (this.isBoss(run, 'hexer')) allowed.twist = false;
+      if (this.isBoss(run, 'gambler')) {
+        allowed.grow = false;
+        allowed.twist = false;
+      }
+      return allowed;
+    },
+
+    requiredPacePerTurn(run) {
+      const turnsLeft = Math.max(1, run.turnsTotal - run.turnIndex);
+      if (run.number >= run.target) return 1;
+      return Math.pow(run.target / run.number, 1 / turnsLeft);
+    },
+
+    /* STEP 2-5: Roll generation & deterministic roll modifiers */
+    generateBaseRoll(run, move) {
+      const trace = [];
+      const weights = CONFIG.rollWeights[run.currentForecast];
+      let rawRoll;
+      let doubleOnePenalty = false;
+
+      if (this.hasMut(run, 'gamblers_ruin')) {
+        // Forecast still influences 1 vs 9 odds honestly
+        const p9 = run.currentForecast === 'high' ? 0.65 : (run.currentForecast === 'low' ? 0.35 : 0.50);
+        rawRoll = nextPRNG(run.rng) < p9 ? 9 : 1;
+        trace.push({ label: 'Gambler\'s Ruin', detail: `Forced 1 or 9 -> ${rawRoll}`, mutId: 'gamblers_ruin' });
+      } else if (move === 'multiply' && this.hasMut(run, 'double_or_nothing')) {
+        const d1 = weightedPick(run.rng, weights) + 1;
+        const d2 = weightedPick(run.rng, weights) + 1;
+        rawRoll = Math.max(d1, d2);
+        if (d1 === 1 || d2 === 1) doubleOnePenalty = true;
+        trace.push({ label: 'Double or Nothing', detail: `Rolled ${d1} & ${d2}, kept ${rawRoll}` + (doubleOnePenalty ? ' (-10% penalty!)' : ''), mutId: 'double_or_nothing' });
+      } else {
+        rawRoll = weightedPick(run.rng, weights) + 1;
+        trace.push({ label: 'Base Roll', detail: `${run.currentForecast.toUpperCase()} forecast -> ${rawRoll}` });
+      }
+
+      return { rawRoll, doubleOnePenalty, trace };
+    },
+
+    resolveRollModifiers(run, move, baseRollObj) {
+      const trace = baseRollObj.trace.slice();
+      let roll = baseRollObj.rawRoll;
+      const modBadges = [];
+
+      // Step 3: Floors & Bands
+      let minFloor = 1;
+      if (this.hasMut(run, 'loaded_dice')) {
+        minFloor = Math.max(minFloor, CONFIG.loadedDiceMin);
+        if (roll < CONFIG.loadedDiceMin) {
+          roll = CONFIG.loadedDiceMin;
+          modBadges.push({ text: 'Loaded Dice ≥3', mutId: 'loaded_dice' });
+          trace.push({ label: 'Loaded Dice', detail: `Raised roll to ${roll}`, mutId: 'loaded_dice' });
+        }
+      }
+      if (this.hasMut(run, 'opening_gambit') && run.turnIndex === 0) {
+        minFloor = Math.max(minFloor, CONFIG.openingGambitMin);
+        if (roll < CONFIG.openingGambitMin) {
+          roll = CONFIG.openingGambitMin;
+          modBadges.push({ text: 'Opening Gambit ≥5', mutId: 'opening_gambit' });
+          trace.push({ label: 'Opening Gambit', detail: `Turn 1 raised to ${roll}`, mutId: 'opening_gambit' });
+        }
+      }
+      if (this.hasMut(run, 'rain_check') && run.roundFlags.rainCheckActive) {
+        const targetMin = Math.min(9, minFloor + 1);
+        minFloor = targetMin;
+        if (roll < targetMin) {
+          roll = targetMin;
+          modBadges.push({ text: `Rain Check ≥${targetMin}`, mutId: 'rain_check' });
+          trace.push({ label: 'Rain Check', detail: `Raised roll to ${roll}`, mutId: 'rain_check' });
+        }
+      }
+      if (this.hasMut(run, 'hot_streak') && run.roundFlags.hotStreakBonus > 0) {
+        const targetMin = Math.min(9, minFloor + run.roundFlags.hotStreakBonus);
+        minFloor = targetMin;
+        if (roll < targetMin) {
+          roll = targetMin;
+          modBadges.push({ text: `Hot Streak ≥${targetMin}`, mutId: 'hot_streak' });
+          trace.push({ label: 'Hot Streak', detail: `Raised roll to ${roll}`, mutId: 'hot_streak' });
+        }
+      }
+      if (this.hasMut(run, 'slow_burn')) {
+        const clamped = Math.max(CONFIG.slowBurnMin, Math.min(CONFIG.slowBurnMax, roll));
+        if (clamped !== roll) {
+          roll = clamped;
+          modBadges.push({ text: 'Slow Burn 4–7', mutId: 'slow_burn' });
+          trace.push({ label: 'Slow Burn', detail: `Clamped to ${roll}`, mutId: 'slow_burn' });
+        }
+      }
+
+      // Step 4: Additive modifiers
+      if (this.hasMut(run, 'devils_bargain')) {
+        const prev = roll;
+        roll = Math.min(9, roll + CONFIG.devilsBargainBonus);
+        modBadges.push({ text: 'Devil\'s Bargain +2', mutId: 'devils_bargain' });
+        trace.push({ label: 'Devil\'s Bargain', detail: `${prev} + 2 -> ${roll}`, mutId: 'devils_bargain' });
+      }
+      if (move === 'multiply' && this.hasMut(run, 'big_bang')) {
+        const prev = roll;
+        roll = Math.min(9, roll + CONFIG.bigBangBonus);
+        modBadges.push({ text: 'Big Bang +1', mutId: 'big_bang' });
+        trace.push({ label: 'Big Bang', detail: `${prev} + 1 -> ${roll}`, mutId: 'big_bang' });
+      }
+      if (move === 'multiply' && this.hasMut(run, 'glass_cannon') && roll > 1) {
+        // Glass Cannon adds +3 on Multiply, while a roll of 1 still triggers its downside!
+        const prev = roll;
+        roll = Math.min(9, roll + CONFIG.glassCannonBonus);
+        modBadges.push({ text: 'Glass Cannon +3', mutId: 'glass_cannon' });
+        trace.push({ label: 'Glass Cannon', detail: `${prev} + 3 -> ${roll}`, mutId: 'glass_cannon' });
+      }
+
+      // Step 5: Clamp 1-9 & Boss override (The Gloom)
+      roll = Math.max(1, Math.min(9, roll));
+      if (this.isBoss(run, 'gloom') && roll > 7) {
+        roll = 7;
+        modBadges.push({ text: 'The Gloom ≤7', boss: true });
+        trace.push({ label: 'The Gloom (Boss)', detail: 'Capped roll at 7' });
+      }
+
+      return {
+        rawRoll: baseRollObj.rawRoll,
+        finalRoll: roll,
+        doubleOnePenalty: baseRollObj.doubleOnePenalty,
+        modBadges,
+        trace
+      };
+    },
+
+    /* Snapshot for Safety Net */
+    captureTurnSnapshot(run) {
+      return {
+        number: run.number,
+        turnIndex: run.turnIndex,
+        currentForecast: run.currentForecast,
+        crystalRoll: run.crystalRoll ? JSON.parse(JSON.stringify(run.crystalRoll)) : null,
+        roundFlags: { ...run.roundFlags },
+        forecastBag: run.forecastBag.slice(),
+        rngSeed: run.rng.seed
+      };
+    },
+
+    restoreTurnSnapshot(run) {
+      if (!run.turnSnapshot || !this.hasMut(run, 'safety_net') || run.roundFlags.safetyNetUsed) return false;
+      const snap = run.turnSnapshot;
+      run.number = snap.number;
+      run.turnIndex = snap.turnIndex;
+      run.currentForecast = snap.currentForecast;
+      run.crystalRoll = snap.crystalRoll;
+      run.roundFlags = { ...snap.roundFlags, safetyNetUsed: true };
+      run.forecastBag = snap.forecastBag.slice();
+      // Perturb PRNG slightly so next roll isn't locked to identical unlucky outcome
+      run.rng.seed = (snap.rngSeed + 0x9E3779B9) >>> 0;
+      run.turnSnapshot = null;
+      run.phase = 'playing';
+      run.lastSummary = 'Safety Net undid the last turn!';
+      run.lastTrace = [{ label: 'Safety Net', detail: `Restored number to ${formatNumber(run.number)}`, mutId: 'safety_net' }];
+      return true;
+    },
+
+    /* Roll a turn (steps 1-5) prior to optional player intervention (step 6) */
+    rollForMove(run, move) {
+      let base;
+      if (run.crystalRoll && !(move === 'multiply' && this.hasMut(run, 'double_or_nothing'))) {
+        base = {
+          rawRoll: run.crystalRoll.rawRoll,
+          doubleOnePenalty: run.crystalRoll.doubleOnePenalty,
+          trace: [{ label: 'Crystal Ball', detail: `Foreseen base roll -> ${run.crystalRoll.rawRoll}`, mutId: 'crystal_ball' }]
+        };
+      } else {
+        base = this.generateBaseRoll(run, move);
+      }
+      return this.resolveRollModifiers(run, move, base);
+    },
+
+    /* Twist digit manipulation (safe even for numbers >= 1e15!) */
+    applyTwistDigits(num, trickId, forceReverse = false) {
+      const n = clampSafe(num);
+      if (n < 10) {
+        const res = Math.max(n + 1, Math.ceil(n * (1 + trickId * CONFIG.twistSingleDigitPerPoint)));
+        return { value: clampSafe(res), trickName: `Mini-Grow (+${trickId * 5}%)` };
+      }
+
+      // Handle scientific notation numbers cleanly by twisting top 6 significant digits
+      let sciExp = 0;
+      let digitsStr;
+      if (n >= 1e15) {
+        const expStr = n.toExponential(5); // e.g. "1.23456e+18"
+        const [mant, ePart] = expStr.split('e');
+        sciExp = parseInt(ePart, 10) - 5;
+        digitsStr = mant.replace('.', '');
+      } else {
+        digitsStr = String(Math.floor(n));
+      }
+
+      const d = digitsStr.split('');
+      const effectiveTrick = forceReverse ? 7 : trickId;
+      let out = d.slice();
+
+      switch (effectiveTrick) {
+        case 1: // swap first & last
+          [out[0], out[out.length - 1]] = [out[out.length - 1], out[0]];
+          break;
+        case 2: // rotate left
+          out.push(out.shift());
+          break;
+        case 3: // rotate right
+          out.unshift(out.pop());
+          break;
+        case 4: // sort ascending
+          out.sort((a, b) => a.localeCompare(b));
+          break;
+        case 5: // swap first two
+          [out[0], out[1]] = [out[1], out[0]];
+          break;
+        case 6: // swap last two
+          [out[out.length - 2], out[out.length - 1]] = [out[out.length - 1], out[out.length - 2]];
+          break;
+        case 7: // reverse
+          out.reverse();
+          break;
+        case 8: // sort descending
+          out.sort((a, b) => b.localeCompare(a));
+          break;
+        case 9: { // move largest digit to front
+          let maxIdx = 0;
+          for (let i = 1; i < out.length; i++) {
+            if (out[i] > out[maxIdx]) maxIdx = i;
+          }
+          const [ch] = out.splice(maxIdx, 1);
+          out.unshift(ch);
+          break;
+        }
+      }
+
+      const parsed = parseInt(out.join(''), 10) || 1;
+      const value = sciExp > 0 ? clampSafe(parsed * Math.pow(10, sciExp)) : Math.max(1, parsed);
+      const trickName = forceReverse ? 'Mirror Reverse' : CONFIG.twistTable[trickId];
+      return { value, trickName };
+    },
+
+    /* Single Grow application (used by GROW move and free-Grow hooks) */
+    applySingleGrow(run, currentNum, roll, trace, triggeredMuts, isFree = false) {
+      let perPoint = this.hasMut(run, 'compound_interest') ? CONFIG.growCompoundPerPoint : CONFIG.growBasePerPoint;
+      if (this.hasMut(run, 'compound_interest')) triggeredMuts.add('compound_interest');
+
+      let snowBonus = 0;
+      if (this.hasMut(run, 'snowball') && run.roundFlags.growsUsed > 0) {
+        snowBonus = run.roundFlags.growsUsed * CONFIG.snowballPerGrow;
+        triggeredMuts.add('snowball');
+      }
+
+      let pct = roll * perPoint + snowBonus;
+      if (this.hasMut(run, 'hungry_number')) {
+        pct *= 2;
+        triggeredMuts.add('hungry_number');
+      }
+
+      const next = clampSafe(Math.ceil(currentNum * (1 + pct)));
+      if (!isFree) run.roundFlags.growsUsed += 1;
+
+      const pctLabel = Math.round(pct * 100);
+      trace.push({
+        label: isFree ? 'Free Grow' : 'Grow',
+        detail: `+${pctLabel}% (${formatNumber(currentNum)} -> ${formatNumber(next)})`
+      });
+      return { value: next, pctLabel };
+    },
+
+    /* STEP 7-9: Apply committed move with resolved roll */
+    applyTurn(run, move, rollInfo, options = {}) {
+      // Save snapshot for Safety Net before mutating state
+      run.turnSnapshot = this.captureTurnSnapshot(run);
+
+      const startNum = run.number;
+      let cur = run.number;
+      const trace = rollInfo.trace.slice();
+      const triggeredMuts = new Set();
+      rollInfo.modBadges.forEach(b => { if (b.mutId) triggeredMuts.add(b.mutId); });
+
+      // Step 1: Turn-start drain (Hungry Number)
+      if (this.hasMut(run, 'hungry_number')) {
+        const drained = Math.max(1, Math.floor(cur * (1 - CONFIG.hungryDrain)));
+        trace.push({ label: 'Hungry Number', detail: `-5% drain (${formatNumber(cur)} -> ${formatNumber(drained)})`, mutId: 'hungry_number' });
+        triggeredMuts.add('hungry_number');
+        cur = drained;
+      }
+
+      // Calculate move repetitions (Echo Chamber on Turn 1, Last Gasp on Final Turn)
+      let reps = 1;
+      if (run.turnIndex === 0 && this.hasMut(run, 'echo_chamber')) {
+        reps += 1;
+        triggeredMuts.add('echo_chamber');
+        trace.push({ label: 'Echo Chamber', detail: 'Turn 1 move triggers twice!', mutId: 'echo_chamber' });
+      }
+      if (run.turnIndex === run.turnsTotal - 1 && this.hasMut(run, 'last_gasp')) {
+        reps += 1;
+        triggeredMuts.add('last_gasp');
+        trace.push({ label: 'Last Gasp', detail: 'Final turn move triggers twice!', mutId: 'last_gasp' });
+      }
+
+      let primaryBadge = '';
+      let isCrit = false;
+
+      for (let rep = 0; rep < reps; rep++) {
+        const roll = rollInfo.finalRoll;
+        if (move === 'grow') {
+          const g = this.applySingleGrow(run, cur, roll, trace, triggeredMuts, false);
+          cur = g.value;
+          primaryBadge = `+${g.pctLabel}%!`;
+        } else if (move === 'multiply') {
+          let effRoll = roll;
+          // Fat Fingers converts a roll of 1 into 2 (synergizes before Glass Cannon penalty)
+          if (effRoll === 1 && this.hasMut(run, 'fat_fingers')) {
+            effRoll = 2;
+            triggeredMuts.add('fat_fingers');
+            trace.push({ label: 'Fat Fingers', detail: 'Roll 1 counted as 2', mutId: 'fat_fingers' });
+          }
+          if (effRoll === 1 && this.hasMut(run, 'glass_cannon')) {
+            const next = Math.max(1, Math.round(cur * 0.5));
+            triggeredMuts.add('glass_cannon');
+            trace.push({ label: 'Glass Cannon Shatter', detail: `Roll 1 halved number (${formatNumber(cur)} -> ${formatNumber(next)})`, mutId: 'glass_cannon' });
+            cur = next;
+            primaryBadge = 'SHATTER x0.5';
+          } else {
+            const mult = effRoll / CONFIG.multiplyDivisor;
+            const next = clampSafe(Math.max(1, Math.round(cur * mult)));
+            trace.push({ label: 'Multiply', detail: `x${mult.toFixed(2)} (${formatNumber(cur)} -> ${formatNumber(next)})` });
+            cur = next;
+            primaryBadge = `x${mult.toFixed(2).replace(/\.00$/, '')}`;
+          }
+
+          if (rollInfo.doubleOnePenalty && rep === 0) {
+            const pen = Math.max(1, Math.floor(cur * (1 - CONFIG.doubleOrNothingPenalty)));
+            triggeredMuts.add('double_or_nothing');
+            trace.push({ label: 'Double or Nothing', detail: `-10% from rolling a 1 (${formatNumber(cur)} -> ${formatNumber(pen)})`, mutId: 'double_or_nothing' });
+            cur = pen;
+          }
+
+          if (effRoll === 9 && this.hasMut(run, 'critical_mass')) {
+            isCrit = true;
+            triggeredMuts.add('critical_mass');
+            trace.push({ label: 'Critical Mass', detail: 'Roll 9 triggered a free Grow!', mutId: 'critical_mass' });
+            const fg = this.applySingleGrow(run, cur, 9, trace, triggeredMuts, true);
+            cur = fg.value;
+            primaryBadge = 'CRITICAL!';
+          }
+        } else if (move === 'twist') {
+          const forceRev = Boolean(options.mirrorReverse);
+          if (forceRev) triggeredMuts.add('mirror_image');
+          const tw = this.applyTwistDigits(cur, roll, forceRev);
+          let next = tw.value;
+          if (this.hasMut(run, 'digit_alchemist') && next < cur) {
+            triggeredMuts.add('digit_alchemist');
+            trace.push({ label: 'Digit Alchemist', detail: `${tw.trickName} blocked shrink (${formatNumber(next)} -> kept ${formatNumber(cur)})`, mutId: 'digit_alchemist' });
+            next = cur;
+          } else {
+            trace.push({ label: 'Twist', detail: `${tw.trickName} (${formatNumber(cur)} -> ${formatNumber(next)})` });
+          }
+          cur = next;
+          primaryBadge = forceRev ? 'MIRRORED!' : 'TWISTED!';
+
+          if (this.hasMut(run, 'wildcard')) {
+            triggeredMuts.add('wildcard');
+            trace.push({ label: 'Wildcard', detail: `Triggered free Grow with roll ${roll}`, mutId: 'wildcard' });
+            const fg = this.applySingleGrow(run, cur, roll, trace, triggeredMuts, true);
+            cur = fg.value;
+          }
+        }
+      }
+
+      // Step 8: Boss cap (The Capped)
+      if (this.isBoss(run, 'capped')) {
+        const capVal = clampSafe(Math.floor(startNum * 2));
+        if (cur > capVal) {
+          trace.push({ label: 'The Capped (Boss)', detail: `Turn growth capped at x2 (${formatNumber(cur)} -> ${formatNumber(capVal)})` });
+          cur = capVal;
+        }
+      }
+
+      cur = clampSafe(cur);
+      run.number = cur;
+      if (cur > run.peakNumber) run.peakNumber = cur;
+      const turnMult = cur / Math.max(1, startNum);
+      if (turnMult > run.bestTurnMult) run.bestTurnMult = turnMult;
+
+      // Step 9: Update roll-streak flags for next turn
+      run.roundFlags.rainCheckActive = (rollInfo.finalRoll <= 2);
+      if (rollInfo.finalRoll >= 7 && this.hasMut(run, 'hot_streak')) {
+        run.roundFlags.hotStreakBonus += 1;
+        triggeredMuts.add('hot_streak');
+      }
+
+      run.turnIndex += 1;
+      run.lastTrace = trace;
+      run.lastSummary = `${move.toUpperCase()} (Roll ${rollInfo.finalRoll}) -> ${formatNumber(startNum)} to ${formatNumber(cur)}`;
+
+      // Check round outcome
+      let outcome = 'continue';
+      let phoenixSaved = false;
+
+      if (run.number >= run.target) {
+        outcome = 'won';
+      } else if (run.turnIndex >= run.turnsTotal) {
+        // Check Phoenix before declaring loss (if Safety Net is NOT going to undo)
+        const missRatio = (run.target - run.number) / run.target;
+        if (this.hasMut(run, 'phoenix') && !run.phoenixUsed && missRatio < CONFIG.phoenixNearMissThreshold) {
+          run.phoenixUsed = true;
+          run.number = run.target;
+          if (run.number > run.peakNumber) run.peakNumber = run.number;
+          triggeredMuts.add('phoenix');
+          trace.push({ label: 'Phoenix', detail: `Missed by ${(missRatio * 100).toFixed(1)}% — revived to ${formatNumber(run.target)}!`, mutId: 'phoenix' });
+          phoenixSaved = true;
+          outcome = 'won';
+        } else {
+          outcome = 'lost';
+        }
+      } else {
+        this.prepareTurn(run);
+      }
+
+      return {
+        startNum,
+        endNum: cur,
+        turnMult,
+        primaryBadge,
+        isCrit,
+        phoenixSaved,
+        triggeredMuts: Array.from(triggeredMuts),
+        outcome,
+        trace
+      };
+    },
+
+    /* Round Win resolution: Overflow Trimming -> Round-End Tax -> Offers */
+    resolveRoundWin(run) {
+      const beforeTrim = run.number;
+      const keepRate = this.hasMut(run, 'overgrowth') ? CONFIG.overflowKeepOvergrowth : CONFIG.overflowKeepBase;
+      let afterTrim = beforeTrim;
+      let trimmedAmount = 0;
+      if (beforeTrim > run.target) {
+        const excess = beforeTrim - run.target;
+        afterTrim = clampSafe(Math.floor(run.target + excess * keepRate));
+        trimmedAmount = beforeTrim - afterTrim;
+      }
+
+      let taxRate = CONFIG.roundEndTaxBase;
+      if (this.hasMut(run, 'cushion')) taxRate *= 0.5;
+      if (this.hasMut(run, 'devils_bargain')) taxRate *= 2;
+      if (this.isBoss(run, 'tax_collector')) taxRate *= 2;
+
+      const afterTax = clampSafe(Math.max(1, Math.floor(afterTrim * (1 - taxRate))));
+      run.number = afterTax;
+
+      const clearedType = this.roundType(run);
+      const clearedStage = run.stage;
+
+      run.lastRoundClearInfo = {
+        stage: clearedStage,
+        roundType: clearedType,
+        beforeTrim,
+        afterTrim,
+        trimmedAmount,
+        keepRate,
+        taxRate,
+        afterTax
+      };
+
+      // Check Stage 8 Boss victory (before entering Endless)
+      if (!run.endless && clearedStage === CONFIG.stagesToWin && clearedType === 'boss') {
+        run.phase = 'victory';
+        return { victory: true, clearInfo: run.lastRoundClearInfo };
+      }
+
+      run.pendingOffers = this.generateMutationOffers(run, clearedType === 'boss');
+      run.phase = 'pick';
+      return { victory: false, clearInfo: run.lastRoundClearInfo, offers: run.pendingOffers };
+    },
+
+    /* Mutation Offer Generator (3 normal + optional 4th cursed) */
+    generateMutationOffers(run, afterBoss) {
+      const heldLuckRemovers = run.mutations.filter(id => MUT_MAP[id].luckRemover).length;
+      const allowMoreLuck = heldLuckRemovers < CONFIG.maxLuckRemovers;
+
+      const isAllowed = (m) => {
+        if (!CONFIG.allowStacking && run.mutations.includes(m.id)) return false;
+        if (m.luckRemover && !allowMoreLuck) return false;
+        if (run.mode === 'normal' && run.unlockedPool && !run.unlockedPool.includes(m.id)) return false;
+        return true;
+      };
+
+      const available = MUTATIONS.filter(isAllowed);
+      const byRarity = {
+        common: available.filter(m => m.rarity === 'common'),
+        uncommon: available.filter(m => m.rarity === 'uncommon'),
+        rare: available.filter(m => m.rarity === 'rare'),
+        cursed: available.filter(m => m.rarity === 'cursed')
+      };
+
+      const stageTier = run.stage <= 2 ? 'early' : (run.stage <= 5 ? 'mid' : 'late');
+      const wObj = CONFIG.offerWeights[stageTier];
+      const offers = [];
+      const chosenIds = new Set();
+
+      const pickFromRarity = (rar) => {
+        const pool = byRarity[rar].filter(m => !chosenIds.has(m.id));
+        if (!pool.length) return null;
+        const m = pool[randInt(run.rng, 0, pool.length - 1)];
+        chosenIds.add(m.id);
+        return m.id;
+      };
+
+      // Slot 1: guaranteed Rare after Boss (fallback to Uncommon/Common if all Rares owned/locked)
+      if (afterBoss) {
+        const r = pickFromRarity('rare') || pickFromRarity('uncommon') || pickFromRarity('common');
+        if (r) offers.push(r);
+      }
+
+      const rarOrder = ['common', 'uncommon', 'rare'];
+      const weights = [wObj.common, wObj.uncommon, wObj.rare];
+
+      while (offers.length < 3) {
+        const rIdx = weightedPick(run.rng, weights);
+        const targetRar = rarOrder[rIdx];
+        const picked = pickFromRarity(targetRar)
+          || pickFromRarity('uncommon')
+          || pickFromRarity('common')
+          || pickFromRarity('rare');
+        if (!picked) break;
+        offers.push(picked);
+      }
+
+      // Optional 4th dark Cursed card (~25% chance)
+      if (byRarity.cursed.length > 0 && nextPRNG(run.rng) < CONFIG.cursedOfferChance) {
+        const cursedId = pickFromRarity('cursed');
+        if (cursedId) offers.push(cursedId);
+      }
+
+      return offers;
+    },
+
+    pickMutationAndAdvance(run, mutId) {
+      if (mutId && MUT_MAP[mutId]) {
+        if (CONFIG.allowStacking || !run.mutations.includes(mutId)) {
+          run.mutations.push(mutId);
+        }
+      }
+      run.pendingOffers = [];
+      // Advance to next round / stage
+      if (run.roundIdx < 2) {
+        run.roundIdx += 1;
+      } else {
+        run.roundIdx = 0;
+        run.stage += 1;
+      }
+      this.startRound(run);
+    },
+
+    enterEndless(run) {
+      run.endless = true;
+      run.pendingOffers = this.generateMutationOffers(run, true);
+      run.phase = 'pick';
+    }
+  };
+
+  /* =====================================================================
+   * 7. HEADLESS BOT SIMULATOR (1,000 runs for balance verification)
+   * ===================================================================== */
+  function runSimulation(numRuns = 1000) {
+    const byType = {
+      small: { played: 0, won: 0 },
+      big:   { played: 0, won: 0 },
+      boss:  { played: 0, won: 0 }
+    };
+    const byStage = Array.from({ length: 8 }, () => ({ reached: 0, cleared: 0 }));
+    let fullWins = 0;
+    let totalStageReached = 0;
+
+    // Heuristic mutation priority scores for the bot
+    const mutScore = (id) => {
+      const scores = {
+        echo_chamber: 98, last_gasp: 92, compound_interest: 86, loaded_dice: 84,
+        snowball: 82, overtime: 80, opening_gambit: 78, big_bang: 76,
+        double_or_nothing: 75, critical_mass: 74, safety_net: 72, second_wind: 70,
+        fates_thumb: 68, crystal_ball: 66, hot_streak: 64, phoenix: 62,
+        overgrowth: 60, cushion: 56, slow_burn: 55, fat_fingers: 52,
+        rain_check: 48, wildcard: 46, digit_alchemist: 45, mirror_image: 38,
+        hungry_number: 65, devils_bargain: 50, glass_cannon: 40, gamblers_ruin: 20
+      };
+      return scores[id] || 40;
+    };
+
+    for (let i = 0; i < numRuns; i++) {
+      const run = Engine.createRun({ seed: 100001 + i * 7919, mode: 'sim' });
+      let stageCounted = 0;
+
+      while (run.phase === 'playing') {
+        if (run.stage > stageCounted && run.stage <= 8) {
+          byStage[run.stage - 1].reached++;
+          stageCounted = run.stage;
+        }
+
+        const rType = Engine.roundType(run);
+        const allowed = Engine.getAllowedMoves(run);
+        const pace = Engine.requiredPacePerTurn(run);
+        const forecast = Engine.isBoss(run, 'fickle') ? 'even' : run.currentForecast;
+
+        // Simple player heuristic:
+        // - If Crystal Ball reveals roll, pick best move for that roll
+        // - Otherwise Multiply on HIGH forecast or when needing >1.65x/turn, Grow otherwise
+        let move = 'grow';
+        if (!allowed.grow) {
+          move = 'multiply';
+        } else if (run.crystalRoll) {
+          const r = run.crystalRoll.rawRoll;
+          move = (r >= 6 && allowed.multiply) ? 'multiply' : 'grow';
+        } else if (allowed.multiply && (forecast === 'high' || pace > 1.65 || (Engine.hasMut(run, 'double_or_nothing') && forecast !== 'low'))) {
+          move = 'multiply';
+        } else {
+          move = 'grow';
+        }
+
+        let rollInfo = Engine.rollForMove(run, move);
+
+        // Bot uses Second Wind on bad rolls
+        if (Engine.hasMut(run, 'second_wind') && !run.roundFlags.secondWindUsed) {
+          const bad = (move === 'multiply' && rollInfo.finalRoll <= 3) || (move === 'grow' && rollInfo.finalRoll <= 2);
+          if (bad) {
+            run.roundFlags.secondWindUsed = true;
+            rollInfo = Engine.rollForMove(run, move);
+          }
+        }
+        // Bot uses Fate's Thumb +1 if below max
+        if (Engine.hasMut(run, 'fates_thumb') && !run.roundFlags.fatesThumbUsed && rollInfo.finalRoll < (Engine.isBoss(run, 'gloom') ? 7 : 9)) {
+          if (move === 'multiply' || run.turnIndex === run.turnsTotal - 1) {
+            run.roundFlags.fatesThumbUsed = true;
+            rollInfo.finalRoll = Math.min(Engine.isBoss(run, 'gloom') ? 7 : 9, rollInfo.finalRoll + 1);
+          }
+        }
+
+        const res = Engine.applyTurn(run, move, rollInfo);
+
+        // Bot uses Safety Net if turn shrunk number or lost the round
+        if ((res.outcome === 'lost' || res.endNum < res.startNum * 0.75) && Engine.hasMut(run, 'safety_net') && !run.roundFlags.safetyNetUsed) {
+          Engine.restoreTurnSnapshot(run);
+          continue;
+        }
+
+        if (res.outcome === 'won') {
+          byType[rType].played++;
+          byType[rType].won++;
+          const clear = Engine.resolveRoundWin(run);
+          if (rType === 'boss' && run.stage <= 8) {
+            byStage[run.stage - 1].cleared++;
+          }
+          if (clear.victory) {
+            fullWins++;
+            break;
+          }
+          // Pick highest heuristic score mutation
+          const offers = run.pendingOffers;
+          let bestMut = offers[0];
+          for (const id of offers) {
+            if (mutScore(id) > mutScore(bestMut)) bestMut = id;
+          }
+          Engine.pickMutationAndAdvance(run, bestMut);
+        } else if (res.outcome === 'lost') {
+          byType[rType].played++;
+          run.phase = 'gameover';
+        }
+      }
+      totalStageReached += Math.min(8, run.stage);
+    }
+
+    const pct = (w, p) => p ? ((w / p) * 100).toFixed(1) + '%' : '—';
+    let out = `SIMULATED ${numRuns} RUNS\n`;
+    out += `================================\n`;
+    out += `Full 8-Stage Win Rate: ${pct(fullWins, numRuns)} (${fullWins}/${numRuns})\n`;
+    out += `Avg Stage Reached:     ${(totalStageReached / numRuns).toFixed(2)}\n\n`;
+    out += `BY ROUND TYPE (Goal: 90 / 75 / 55):\n`;
+    out += `  Small: ${pct(byType.small.won, byType.small.played)} (${byType.small.won}/${byType.small.played})\n`;
+    out += `  Big:   ${pct(byType.big.won, byType.big.played)} (${byType.big.won}/${byType.big.played})\n`;
+    out += `  Boss:  ${pct(byType.boss.won, byType.boss.played)} (${byType.boss.won}/${byType.boss.played})\n\n`;
+    out += `BY STAGE (Cleared / Reached):\n`;
+    byStage.forEach((s, idx) => {
+      out += `  Stage ${idx + 1}: ${pct(s.cleared, s.reached)} (${s.cleared}/${s.reached})\n`;
+    });
+    return out;
+  }
+
+  /* =====================================================================
+   * 8. STORAGE (localStorage with try/catch & in-memory fallback)
+   * ===================================================================== */
+  const memStore = {};
+  const Storage = {
+    get(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return key in memStore ? memStore[key] : fallback;
+      }
+    },
+    set(key, val) {
+      memStore[key] = val;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) { /* in-memory fallback already saved */ }
+    },
+    remove(key) {
+      delete memStore[key];
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+  };
+
+  function defaultMeta() {
+    const starterUnlocked = MUTATIONS.filter(m => m.starter).map(m => m.id);
+    return {
+      unlocked: starterUnlocked,
+      discovered: [],
+      tutorialDone: false,
+      settings: { muted: false, fastMode: false },
+      stats: { runsPlayed: 0, wins: 0, roundsCleared: 0, bigCleared: 0, bossesCleared: 0, twistsUsed: 0, bestNumber: 5 },
+      dailyBest: {} // { 'YYYY-MM-DD': { stage, roundIdx, peak, won } }
+    };
+  }
+
+  let META = Object.assign(defaultMeta(), Storage.get('numeron_meta_v1', {}));
+  META.settings = Object.assign({ muted: false, fastMode: false }, META.settings || {});
+  META.stats = Object.assign(defaultMeta().stats, META.stats || {});
+  if (!Array.isArray(META.unlocked) || !META.unlocked.length) META.unlocked = defaultMeta().unlocked;
+  if (!Array.isArray(META.discovered)) META.discovered = [];
+  if (!META.dailyBest) META.dailyBest = {};
+
+  function saveMeta() { Storage.set('numeron_meta_v1', META); }
+  function saveRun(run) {
+    if (!run || run.phase === 'gameover') {
+      Storage.remove('numeron_run_v1');
+    } else {
+      Storage.set('numeron_run_v1', run);
+    }
+  }
+  function loadRun() { return Storage.get('numeron_run_v1', null); }
+
+  /* =====================================================================
+   * 9. PROCEDURAL WEBAUDIO ENGINE (Zero external assets)
+   * ===================================================================== */
+  const Sound = {
+    ctx: null,
+    unlock() {
+      if (META.settings.muted) return;
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      } catch (e) {}
+    },
+    tone(freq, dur, type = 'triangle', gainVal = 0.14, delay = 0, slideTo = null) {
+      if (META.settings.muted || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    },
+    tap() { this.tone(320, 0.05, 'triangle', 0.1, 0, 220); },
+    tumbleTick(step) { this.tone(200 + (step % 5) * 45, 0.045, 'square', 0.055); },
+    dieLand(roll) {
+      const pitch = 240 + roll * 58;
+      this.tone(110, 0.12, 'sine', 0.22, 0, 65);
+      this.tone(pitch, 0.2, 'triangle', 0.16, 0.03, pitch * 1.12);
+    },
+    growChime(roll) {
+      const base = 330 + roll * 42;
+      this.tone(base, 0.16, 'triangle', 0.14, 0);
+      this.tone(base * 1.25, 0.22, 'sine', 0.14, 0.07);
+    },
+    hurt() {
+      this.tone(190, 0.22, 'sawtooth', 0.12, 0, 95);
+    },
+    twist() {
+      this.tone(420, 0.12, 'sine', 0.12, 0, 740);
+      this.tone(680, 0.15, 'triangle', 0.11, 0.08, 380);
+    },
+    winFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this.tone(f, 0.24, 'triangle', 0.14, i * 0.085);
+      });
+    },
+    failThud() {
+      this.tone(175, 0.25, 'sawtooth', 0.14, 0, 110);
+      this.tone(110, 0.35, 'triangle', 0.18, 0.18, 65);
+    }
+  };
+
+  /* =====================================================================
+   * 10. PARTICLE CANVAS & FLOATING TEXT JUICE
+   * ===================================================================== */
+  const Particles = {
+    canvas: null,
+    ctx: null,
+    items: [],
+    raf: null,
+    init() {
+      this.canvas = document.getElementById('fxCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+    },
+    resize() {
+      if (!this.canvas) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    },
+    burst(count = 22, palette = ['#DDB967', '#D0E37F', '#F3D994']) {
+      if (!this.canvas) return;
+      this.resize();
+      const rect = this.canvas.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 1.8 + Math.random() * 4.5;
+        this.items.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.4,
+          size: 4 + Math.random() * 5,
+          color: palette[i % palette.length],
+          alpha: 1,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25
+        });
+      }
+      if (!this.raf) this.loop();
+    },
+    loop() {
+      const ctx = this.ctx;
+      const rect = this.canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      for (let i = this.items.length - 1; i >= 0; i--) {
+        const p = this.items[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.alpha -= 0.025;
+        p.rot += p.vrot;
+        if (p.alpha <= 0) {
+          this.items.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = '#221D23';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+      if (this.items.length > 0) {
+        this.raf = requestAnimationFrame(() => this.loop());
+      } else {
+        this.raf = null;
+      }
+    }
+  };
+
+  /* =====================================================================
+   * 11. UI CONTROLLER
+   * ===================================================================== */
+  let currentRun = null;
+  let busy = false;
+  let skipRequested = false;
+  let toastTimer = null;
+  let titleTapCount = 0;
+  let titleTapTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  function checkUnlocks(run) {
+    if (!run || run.mode === 'sim') return;
+    let newlyUnlocked = [];
+    for (const m of MUTATIONS) {
+      if (META.unlocked.includes(m.id)) continue;
+      if (typeof m.unlockCheck === 'function' && m.unlockCheck(META, run)) {
+        META.unlocked.push(m.id);
+        newlyUnlocked.push(m.name);
+        if (run.unlockedPool && !run.unlockedPool.includes(m.id)) {
+          run.unlockedPool.push(m.id);
+        }
+      }
+    }
+    if (newlyUnlocked.length) {
+      saveMeta();
+      showToast(`Unlocked: ${newlyUnlocked[0]}!`);
+    }
+  }
+
+  function recordDailyBest(run, won = false) {
+    if (!run || run.mode !== 'daily') return;
+    const key = getTodayKey();
+    const prev = META.dailyBest[key];
+    const score = run.stage * 10 + run.roundIdx + (won ? 100 : 0);
+    const prevScore = prev ? (prev.stage * 10 + prev.roundIdx + (prev.won ? 100 : 0)) : -1;
+    if (score > prevScore || (score === prevScore && run.peakNumber > (prev ? prev.peak : 0))) {
+      META.dailyBest[key] = { stage: run.stage, roundIdx: run.roundIdx, peak: run.peakNumber, won };
+      saveMeta();
+    }
+  }
+
+  function sleepSkippable(ms) {
+    if (META.settings.fastMode) ms = Math.min(ms, 140);
+    return new Promise(resolve => {
+      const start = performance.now();
+      function tick() {
+        if (skipRequested || performance.now() - start >= ms) {
+          resolve();
+        } else {
+          requestAnimationFrame(tick);
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function spawnFloatText(text, colorClass = 'lime') {
+    const layer = $('floatLayer');
+    const div = document.createElement('div');
+    div.className = `float-text txt-outline-lg ${colorClass}`;
+    div.style.color = colorClass === 'lime' ? 'var(--lime-light)'
+      : colorClass === 'gold' ? 'var(--gold-light)'
+      : 'var(--terra-light)';
+    div.textContent = text;
+    layer.appendChild(div);
+    setTimeout(() => div.remove(), 1200);
+  }
+
+  function triggerShake(level) {
+    const shell = $('appShell');
+    shell.classList.remove('shake-sm', 'shake-md', 'shake-lg');
+    void shell.offsetWidth;
+    if (level) shell.classList.add(level);
+  }
+
+  function animateHeroNumber(fromNum, toNum) {
+    const el = $('heroNumber');
+    const dur = META.settings.fastMode ? 140 : 420;
+    const start = performance.now();
+    return new Promise(resolve => {
+      function step(now) {
+        const t = skipRequested ? 1 : Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = fromNum + (toNum - fromNum) * eased;
+        el.textContent = formatNumber(val);
+        if (t < 1) requestAnimationFrame(step);
+        else {
+          el.textContent = formatNumber(toNum);
+          resolve();
+        }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---- SCREEN NAVIGATION ---- */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+  }
+
+  function renderTitle() {
+    const saved = loadRun();
+    $('btnContinue').style.display = (saved && saved.phase !== 'gameover') ? 'inline-flex' : 'none';
+    const key = getTodayKey();
+    $('dailyDateLabel').textContent = key;
+    const best = META.dailyBest[key];
+    $('dailyBestLabel').textContent = best
+      ? (best.won ? `WON · Peak ${formatNumber(best.peak)}` : `S${best.stage} · Peak ${formatNumber(best.peak)}`)
+      : 'No run yet';
+    showScreen('screenTitle');
+  }
+
+  /* ---- RENDER MAIN RUN SCREEN ---- */
+  function renderRun() {
+    const run = currentRun;
+    if (!run) return;
+    const rType = Engine.roundType(run);
+
+    // Stage & Round badge
+    $('stageText').textContent = (run.endless ? `ENDLESS S${run.stage}` : `S${run.stage}/8`) + ` · R${run.roundIdx + 1}`;
+
+    // Round banner
+    const banner = $('roundBanner');
+    banner.className = `round-banner ${rType}`;
+    if (rType === 'boss' && run.bossId) {
+      const boss = BOSS_MAP[run.bossId];
+      $('roundBannerIcon').innerHTML = ICONS[boss.icon] || ICONS.crown;
+      $('roundBannerText').textContent = boss.name;
+    } else {
+      $('roundBannerIcon').innerHTML = rType === 'big' ? ICONS.burst : '';
+      $('roundBannerText').textContent = rType === 'big' ? 'BIG ROUND' : 'SMALL ROUND';
+    }
+
+    // Turns pips
+    const turnsLeft = Math.max(0, run.turnsTotal - run.turnIndex);
+    const pipsEl = $('turnsPips');
+    pipsEl.innerHTML = '';
+    for (let i = 0; i < run.turnsTotal; i++) {
+      const pip = document.createElement('div');
+      const remaining = i < turnsLeft;
+      pip.className = 'turn-pip' + (remaining ? (turnsLeft === 1 ? ' last' : ' active') : '');
+      pipsEl.appendChild(pip);
+    }
+
+    // Target & Meter
+    $('targetText').textContent = `REACH ${formatNumber(run.target)}`;
+    const pace = Engine.requiredPacePerTurn(run);
+    $('paceText').textContent = run.number >= run.target
+      ? 'TARGET MET!'
+      : `Need ~x${pace.toFixed(2)} / turn`;
+
+    const pct = Math.min(100, Math.round((run.number / Math.max(1, run.target)) * 100));
+    const fill = $('meterFill');
+    fill.style.width = pct + '%';
+    fill.classList.toggle('close', pct >= 75);
+    $('meterPct').textContent = `${formatNumber(run.number)} / ${formatNumber(run.target)} (${pct}%)`;
+
+    // Hero Number
+    const heroEl = $('heroNumber');
+    heroEl.textContent = formatNumber(run.number);
+    heroEl.className = 'hero-number txt-outline-lg num-tabular' + (pct >= 100 ? ' lime' : (pct >= 75 ? ' gold' : ''));
+
+    // Trace chip
+    const traceChip = $('traceChip');
+    if (run.lastSummary) {
+      traceChip.classList.remove('hidden');
+      $('traceSummary').innerHTML = `<strong>WHY:</strong> ${run.lastSummary}`;
+    } else {
+      traceChip.classList.add('hidden');
+    }
+
+    // Safety Net Undo pill
+    const canUndo = run.turnSnapshot && Engine.hasMut(run, 'safety_net') && !run.roundFlags.safetyNetUsed && run.phase === 'playing';
+    $('btnSafetyUndo').style.display = canUndo ? 'inline-flex' : 'none';
+
+    // Forecast chip
+    const fBadge = $('forecastBadge');
+    const fDesc = $('forecastDesc');
+    if (run.crystalRoll) {
+      fBadge.className = 'forecast-badge crystal';
+      fBadge.textContent = `NEXT ROLL: ${run.crystalRoll.rawRoll}`;
+      fDesc.textContent = 'Crystal Ball reveals base roll!';
+    } else if (Engine.isBoss(run, 'fickle')) {
+      fBadge.className = 'forecast-badge hidden';
+      fBadge.textContent = 'HIDDEN';
+      fDesc.textContent = 'The Fickle conceals the roll odds';
+    } else {
+      const f = run.currentForecast;
+      fBadge.className = `forecast-badge ${f}`;
+      fBadge.textContent = f === 'high' ? 'LEANS HIGH' : (f === 'low' ? 'LEANS LOW' : 'EVEN ODDS');
+      fDesc.textContent = f === 'high' ? 'Higher rolls (6–9) more likely'
+        : f === 'low' ? 'Lower rolls (1–4) more likely'
+        : 'All rolls 1–9 equally likely';
+    }
+
+    // Active Mutation Medallions
+    const strip = $('mutStrip');
+    strip.innerHTML = '';
+    if (!run.mutations.length) {
+      strip.innerHTML = '<div class="mut-empty">No mutations yet — clear rounds to evolve!</div>';
+    } else {
+      run.mutations.forEach(id => {
+        const m = MUT_MAP[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mut-medallion ${m.rarity}` + (run.disabledMutationId === id ? ' disabled-boss' : '');
+        btn.dataset.mutId = id;
+        btn.innerHTML = ICONS[m.icon] || ICONS.burst;
+        btn.addEventListener('click', () => { Sound.tap(); openMutationDetail(id, run.disabledMutationId === id); });
+        strip.appendChild(btn);
+      });
+    }
+
+    // Move buttons & dynamic hints
+    const allowed = Engine.getAllowedMoves(run);
+    $('btnMoveGrow').disabled = !allowed.grow || busy;
+    $('btnMoveMult').disabled = !allowed.multiply || busy;
+    $('btnMoveTwist').disabled = !allowed.twist || busy;
+
+    const perPt = Engine.hasMut(run, 'compound_interest') ? 12 : 10;
+    const multFactor = Engine.hasMut(run, 'hungry_number') ? 2 : 1;
+    const snowAdd = Engine.hasMut(run, 'snowball') ? run.roundFlags.growsUsed * 5 : 0;
+    const minG = Math.round((perPt + snowAdd) * multFactor);
+    const maxG = Math.round((perPt * 9 + snowAdd) * multFactor);
+    $('hintGrow').textContent = allowed.grow ? `+${minG}% to +${maxG}%` : 'LOCKED';
+
+    const mBonus = (Engine.hasMut(run, 'big_bang') ? 1 : 0) + (Engine.hasMut(run, 'glass_cannon') ? 3 : 0);
+    const mLow = Engine.hasMut(run, 'fat_fingers') ? 'x0.67' : (Engine.hasMut(run, 'glass_cannon') ? 'x0.5!' : 'x0.33');
+    $('hintMult').textContent = allowed.multiply
+      ? (mBonus > 0 ? `${mLow} to x3 (+${mBonus})` : `${mLow} to x3`)
+      : 'LOCKED';
+
+    $('hintTwist').textContent = !allowed.twist ? 'LOCKED'
+      : (run.number < 10 ? 'Mini-Grow' : (Engine.hasMut(run, 'digit_alchemist') ? 'Safe tricks' : 'Digit tricks'));
+
+    // Guided Tutorial highlighting
+    renderTutorialState();
+  }
+
+  function renderTutorialState() {
+    const run = currentRun;
+    const banner = $('tutBanner');
+    const bGrow = $('btnMoveGrow');
+    const bMult = $('btnMoveMult');
+    const bTwist = $('btnMoveTwist');
+
+    [bGrow, bMult, bTwist].forEach(b => b.classList.remove('tut-pulse', 'tut-dim'));
+
+    if (!run || !run.tutorial || run.phase !== 'playing') {
+      banner.classList.remove('show');
+      return;
+    }
+
+    if (run.tutorialStep === 1 && run.turnIndex === 0 && run.stage === 1 && run.roundIdx === 0) {
+      banner.classList.add('show');
+      $('tutText').textContent = 'Step 1/3: Pick a move BEFORE the roll is revealed. Tap GROW for safe growth!';
+      bGrow.classList.add('tut-pulse');
+      bMult.classList.add('tut-dim');
+      bTwist.classList.add('tut-dim');
+    } else if (run.tutorialStep === 2 && run.turnIndex === 1 && run.stage === 1 && run.roundIdx === 0) {
+      banner.classList.add('show');
+      $('tutText').textContent = 'Step 2/3: Rolls lean HIGH! Try MULTIPLY — higher risk, bigger reward.';
+      bMult.classList.add('tut-pulse');
+      bGrow.classList.add('tut-dim');
+      bTwist.classList.add('tut-dim');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  /* ---- BOSS INTRO ---- */
+  function maybeShowBossIntro() {
+    if (!currentRun || !currentRun.bossId || currentRun.turnIndex > 0) return;
+    const boss = BOSS_MAP[currentRun.bossId];
+    $('bossIntroIcon').innerHTML = ICONS[boss.icon] || ICONS.crown;
+    $('bossIntroName').textContent = boss.name.toUpperCase();
+    $('bossIntroRule').textContent = boss.rule;
+    $('overlayBoss').classList.add('show');
+  }
+
+  /* ---- TURN EXECUTION & ROLL REVEAL ---- */
+  async function commitMove(move) {
+    if (busy || !currentRun || currentRun.phase !== 'playing') return;
+    const allowed = Engine.getAllowedMoves(currentRun);
+    if (!allowed[move]) return;
+
+    Sound.unlock();
+    Sound.tap();
+    busy = true;
+    skipRequested = false;
+
+    if (move === 'twist') {
+      META.stats.twistsUsed += 1;
+      saveMeta();
+    }
+    if (currentRun.tutorial && currentRun.tutorialStep === 1) currentRun.tutorialStep = 2;
+    else if (currentRun.tutorial && currentRun.tutorialStep === 2) currentRun.tutorialStep = 3;
+
+    let rollInfo = Engine.rollForMove(currentRun, move);
+
+    // Show Roll Reveal overlay & animate tumble
+    const chosenOptions = await presentRollReveal(move, rollInfo);
+    rollInfo = chosenOptions.rollInfo;
+
+    // Hide overlay and apply move to Hero Number
+    $('overlayRoll').classList.remove('show');
+
+    const result = Engine.applyTurn(currentRun, move, rollInfo, { mirrorReverse: chosenOptions.mirrorReverse });
+
+    // Flash triggered mutation medallions
+    result.triggeredMuts.forEach(id => {
+      const med = document.querySelector(`.mut-medallion[data-mut-id="${id}"]`);
+      if (med) {
+        med.classList.remove('flash');
+        void med.offsetWidth;
+        med.classList.add('flash');
+      }
+    });
+
+    // Juice: Plaque pop, sound, particles, floating text, shake
+    const plaque = $('heroPlaque');
+    plaque.classList.remove('pop-grow', 'pop-hurt');
+    void plaque.offsetWidth;
+
+    if (result.endNum > result.startNum) {
+      plaque.classList.add('pop-grow');
+      if (move === 'twist') Sound.twist();
+      else Sound.growChime(rollInfo.finalRoll);
+      spawnFloatText(result.primaryBadge || `+${Math.round((result.turnMult - 1) * 100)}%`, result.isCrit ? 'gold' : 'lime');
+
+      if (result.turnMult >= 2.2) {
+        triggerShake('shake-lg');
+        Particles.burst(34, ['#DDB967', '#D0E37F', '#F3D994']);
+      } else if (result.turnMult >= 1.45) {
+        triggerShake('shake-md');
+        Particles.burst(20, ['#D0E37F', '#DDB967']);
+      } else {
+        triggerShake('shake-sm');
+        Particles.burst(10, ['#D0E37F']);
+      }
+    } else if (result.endNum < result.startNum) {
+      plaque.classList.add('pop-hurt');
+      Sound.hurt();
+      spawnFloatText(result.primaryBadge || 'DROPPED!', 'terra');
+      triggerShake('shake-md');
+    } else {
+      Sound.tap();
+      spawnFloatText('UNCHANGED', 'gold');
+    }
+
+    if (result.phoenixSaved) {
+      spawnFloatText('PHOENIX REVIVE!', 'gold');
+      Particles.burst(36, ['#D1603D', '#DDB967', '#F3D994']);
+    }
+
+    await animateHeroNumber(result.startNum, result.endNum);
+
+    // Update meta peak & unlocks
+    if (currentRun.peakNumber > META.stats.bestNumber) {
+      META.stats.bestNumber = currentRun.peakNumber;
+      saveMeta();
+    }
+    checkUnlocks(currentRun);
+    renderRun();
+
+    await sleepSkippable(420);
+
+    // Handle Round Win / Loss
+    if (result.outcome === 'won') {
+      Sound.winFanfare();
+      Particles.burst(40, ['#DDB967', '#D0E37F', '#F3D994']);
+      META.stats.roundsCleared += 1;
+      const rType = Engine.roundType(currentRun);
+      if (rType === 'big') META.stats.bigCleared += 1;
+      if (rType === 'boss') META.stats.bossesCleared += 1;
+      saveMeta();
+      checkUnlocks(currentRun);
+
+      const clearRes = Engine.resolveRoundWin(currentRun);
+      saveRun(currentRun);
+      busy = false;
+      if (clearRes.victory) {
+        META.stats.wins += 1;
+        saveMeta();
+        recordDailyBest(currentRun, true);
+        openRunEnd(true);
+      } else {
+        openMutationPick(clearRes.clearInfo, clearRes.offers);
+      }
+      return;
+    }
+
+    if (result.outcome === 'lost') {
+      // If Safety Net is unused, offer an instant rescue prompt before ending run!
+      if (Engine.hasMut(currentRun, 'safety_net') && !currentRun.roundFlags.safetyNetUsed) {
+        busy = false;
+        openSafetyNetRescue();
+        return;
+      }
+      Sound.failThud();
+      currentRun.phase = 'gameover';
+      recordDailyBest(currentRun, false);
+      saveRun(currentRun);
+      busy = false;
+      openRunEnd(false);
+      return;
+    }
+
+    saveRun(currentRun);
+    busy = false;
+    renderRun();
+  }
+
+  function presentRollReveal(move, initialRollInfo) {
+    return new Promise(async (resolve) => {
+      let rollInfo = initialRollInfo;
+      let mirrorReverse = false;
+      const overlay = $('overlayRoll');
+      const die = $('dieMedallion');
+      const sub = $('rollSubtitle');
+      const modsEl = $('rollMods');
+      const box = $('interveneBox');
+
+      $('rollMoveLabel').textContent = `COMMITTED: ${move.toUpperCase()}`;
+      overlay.classList.add('show');
+
+      const animateRoll = async (info) => {
+        die.className = 'die-medallion tumbling';
+        sub.textContent = 'Rolling...';
+        modsEl.innerHTML = '';
+        box.style.display = 'none';
+        box.innerHTML = '';
+
+        const ticks = META.settings.fastMode ? 3 : 8;
+        for (let i = 0; i < ticks; i++) {
+          if (skipRequested) break;
+          die.textContent = String(((i * 3 + info.finalRoll) % 9) + 1);
+          Sound.tumbleTick(i);
+          await sleepSkippable(55);
+        }
+
+        die.className = 'die-medallion landed ' + (info.finalRoll >= 7 ? 'high' : (info.finalRoll <= 2 ? 'low' : ''));
+        die.textContent = String(info.finalRoll);
+        Sound.dieLand(info.finalRoll);
+
+        // Subtitle describing what this roll does
+        if (move === 'grow') {
+          const perPt = Engine.hasMut(currentRun, 'compound_interest') ? 12 : 10;
+          sub.textContent = `Roll ${info.finalRoll} -> Grow! (+${perPt * info.finalRoll}% base)`;
+        } else if (move === 'multiply') {
+          const mult = (info.finalRoll / CONFIG.multiplyDivisor).toFixed(2).replace(/\.00$/, '');
+          sub.textContent = `Roll ${info.finalRoll} -> Multiply x${mult}`;
+        } else {
+          const trick = currentRun.number < 10 ? `Mini-Grow (+${info.finalRoll * 5}%)` : CONFIG.twistTable[info.finalRoll];
+          sub.textContent = `Roll ${info.finalRoll} -> ${trick}`;
+        }
+
+        modsEl.innerHTML = '';
+        info.modBadges.forEach(b => {
+          const span = document.createElement('span');
+          span.className = 'mod-tag' + (b.boss ? ' boss' : '');
+          span.textContent = b.text;
+          modsEl.appendChild(span);
+        });
+      };
+
+      await animateRoll(rollInfo);
+
+      // Check if any interactive post-roll mutation applies
+      const renderIntervention = () => {
+        const canThumb = Engine.hasMut(currentRun, 'fates_thumb') && !currentRun.roundFlags.fatesThumbUsed;
+        const canReroll = Engine.hasMut(currentRun, 'second_wind') && !currentRun.roundFlags.secondWindUsed;
+        const canMirror = move === 'twist' && currentRun.number >= 10 && Engine.hasMut(currentRun, 'mirror_image') && rollInfo.finalRoll !== 7;
+
+        if (!canThumb && !canReroll && !canMirror) return false;
+
+        box.style.display = 'flex';
+        box.innerHTML = '';
+
+        const row = document.createElement('div');
+        row.className = 'intervene-row';
+
+        const maxRoll = Engine.isBoss(currentRun, 'gloom') ? 7 : 9;
+
+        if (canThumb) {
+          if (rollInfo.finalRoll > 1) {
+            const bDown = document.createElement('button');
+            bDown.className = 'btn btn-walnut btn-sm';
+            bDown.innerHTML = '<span class="txt-outline">THUMB -1</span>';
+            bDown.onclick = (e) => {
+              e.stopPropagation();
+              Sound.tap();
+              currentRun.roundFlags.fatesThumbUsed = true;
+              rollInfo.finalRoll = Math.max(1, rollInfo.finalRoll - 1);
+              rollInfo.modBadges.push({ text: 'Fate\'s Thumb -1', mutId: 'fates_thumb' });
+              rollInfo.trace.push({ label: 'Fate\'s Thumb', detail: `Nudged down to ${rollInfo.finalRoll}`, mutId: 'fates_thumb' });
+              die.textContent = String(rollInfo.finalRoll);
+              Sound.dieLand(rollInfo.finalRoll);
+              if (!renderIntervention()) resolve({ rollInfo, mirrorReverse });
+            };
+            row.appendChild(bDown);
+          }
+          if (rollInfo.finalRoll < maxRoll) {
+            const bUp = document.createElement('button');
+            bUp.className = 'btn btn-gold btn-sm';
+            bUp.innerHTML = '<span class="txt-dark-clean">THUMB +1</span>';
+            bUp.onclick = (e) => {
+              e.stopPropagation();
+              Sound.tap();
+              currentRun.roundFlags.fatesThumbUsed = true;
+              rollInfo.finalRoll = Math.min(maxRoll, rollInfo.finalRoll + 1);
+              rollInfo.modBadges.push({ text: 'Fate\'s Thumb +1', mutId: 'fates_thumb' });
+              rollInfo.trace.push({ label: 'Fate\'s Thumb', detail: `Nudged up to ${rollInfo.finalRoll}`, mutId: 'fates_thumb' });
+              die.textContent = String(rollInfo.finalRoll);
+              Sound.dieLand(rollInfo.finalRoll);
+              if (!renderIntervention()) resolve({ rollInfo, mirrorReverse });
+            };
+            row.appendChild(bUp);
+          }
+        }
+
+        if (canReroll) {
+          const bRe = document.createElement('button');
+          bRe.className = 'btn btn-terra btn-sm';
+          bRe.innerHTML = '<span class="txt-outline">REROLL</span>';
+          bRe.onclick = async (e) => {
+            e.stopPropagation();
+            Sound.tap();
+            currentRun.roundFlags.secondWindUsed = true;
+            skipRequested = false;
+            rollInfo = Engine.rollForMove(currentRun, move);
+            rollInfo.modBadges.push({ text: 'Second Wind', mutId: 'second_wind' });
+            await animateRoll(rollInfo);
+            if (!renderIntervention()) {
+              await sleepSkippable(450);
+              resolve({ rollInfo, mirrorReverse });
+            }
+          };
+          row.appendChild(bRe);
+        }
+
+        if (canMirror) {
+          const bMir = document.createElement('button');
+          bMir.className = 'btn btn-walnut btn-sm';
+          bMir.innerHTML = '<span class="txt-outline">MIRROR REVERSE</span>';
+          bMir.onclick = (e) => {
+            e.stopPropagation();
+            Sound.tap();
+            mirrorReverse = true;
+            resolve({ rollInfo, mirrorReverse });
+          };
+          row.appendChild(bMir);
+        }
+
+        box.appendChild(row);
+
+        const bApply = document.createElement('button');
+        bApply.className = 'btn btn-lime';
+        bApply.innerHTML = `<span class="txt-dark-clean">APPLY ROLL ${rollInfo.finalRoll}</span>`;
+        bApply.onclick = (e) => {
+          e.stopPropagation();
+          Sound.tap();
+          resolve({ rollInfo, mirrorReverse });
+        };
+        box.appendChild(bApply);
+        return true;
+      };
+
+      const hasChoice = renderIntervention();
+      if (!hasChoice) {
+        await sleepSkippable(680);
+        resolve({ rollInfo, mirrorReverse });
+      }
+    });
+  }
+
+  /* ---- SAFETY NET FATAL INTERCEPT ---- */
+  function openSafetyNetRescue() {
+    $('modalTitle').textContent = 'SAFETY NET READY!';
+    $('modalBody').innerHTML = `
+      <div class="inset-tray" style="padding:12px;font-size:13.5px;line-height:1.45;">
+        You missed the target (<strong>${formatNumber(currentRun.number)}</strong> / ${formatNumber(currentRun.target)}),
+        but your <strong>Safety Net</strong> mutation can undo this final turn!
+      </div>
+      <button class="btn btn-lime" id="btnRescueUndo"><span class="txt-dark-clean">UNDO LAST TURN</span></button>
+      <button class="btn btn-terra btn-sm" id="btnRescueAccept"><span class="txt-outline">ACCEPT DEFEAT</span></button>
+    `;
+    $('btnCloseModal').style.display = 'none';
+    $('overlayModal').classList.add('show');
+
+    $('btnRescueUndo').onclick = () => {
+      Sound.tap();
+      $('btnCloseModal').style.display = 'inline-flex';
+      $('overlayModal').classList.remove('show');
+      Engine.restoreTurnSnapshot(currentRun);
+      saveRun(currentRun);
+      renderRun();
+      showToast('Turn undone by Safety Net!');
+    };
+    $('btnRescueAccept').onclick = () => {
+      Sound.failThud();
+      $('btnCloseModal').style.display = 'inline-flex';
+      $('overlayModal').classList.remove('show');
+      currentRun.phase = 'gameover';
+      recordDailyBest(currentRun, false);
+      saveRun(currentRun);
+      openRunEnd(false);
+    };
+  }
+
+  /* ---- MUTATION PICK SCREEN ---- */
+  function openMutationPick(clearInfo, offers) {
+    const typeLabel = clearInfo.roundType.toUpperCase();
+    $('pickHeaderTitle').textContent = `STAGE ${clearInfo.stage} ${typeLabel} CLEARED!`;
+
+    const taxPct = Math.round(clearInfo.taxRate * 100);
+    const keepPct = Math.round(clearInfo.keepRate * 100);
+    $('pickSummaryMath').innerHTML = `
+      <div>Peak<strong>${formatNumber(clearInfo.beforeTrim)}</strong></div>
+      <div>Overflow (${keepPct}%)<strong>${formatNumber(clearInfo.afterTrim)}</strong></div>
+      <div>After -${taxPct}% Tax<strong style="color:var(--lime);">${formatNumber(clearInfo.afterTax)}</strong></div>
+    `;
+
+    const container = $('pickCards');
+    container.innerHTML = '';
+
+    if (currentRun.tutorial && currentRun.tutorialStep === 3) {
+      const tip = document.createElement('div');
+      tip.className = 'inset-tray';
+      tip.style.cssText = 'padding:9px 11px;font-size:12.5px;color:var(--gold-light);border-color:var(--gold);';
+      tip.textContent = 'Step 3/3: Pick a mutation to permanently rewrite your number\'s rules!';
+      container.appendChild(tip);
+    }
+
+    offers.forEach(id => {
+      const m = MUT_MAP[id];
+      const card = document.createElement('div');
+      card.className = `mut-card ${m.rarity}`;
+      card.innerHTML = `
+        <div class="card-icon">${ICONS[m.icon] || ICONS.burst}</div>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-name txt-outline">${m.name}</div>
+            <div class="card-rarity">${m.rarity === 'cursed' ? 'CURSED · OPT' : m.rarity}</div>
+          </div>
+          <div class="inset-tray card-desc">${m.desc}</div>
+        </div>
+      `;
+
+      // Subtle interactive card tilt on touch/pointer move
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - 0.5;
+        const dy = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(500px) rotateY(${dx * 8}deg) rotateX(${-dy * 8}deg) translateY(-2px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+
+      card.addEventListener('click', () => {
+        Sound.tap();
+        if (!META.discovered.includes(id)) {
+          META.discovered.push(id);
+          saveMeta();
+        }
+        if (currentRun.tutorial) {
+          currentRun.tutorial = false;
+          META.tutorialDone = true;
+          saveMeta();
+        }
+        $('overlayPick').classList.remove('show');
+        Engine.pickMutationAndAdvance(currentRun, id);
+        saveRun(currentRun);
+        renderRun();
+        maybeShowBossIntro();
+      });
+
+      container.appendChild(card);
+    });
+
+    if (!offers.length) {
+      const skip = document.createElement('button');
+      skip.className = 'btn btn-gold';
+      skip.innerHTML = '<span class="txt-dark-clean">ALL MUTATIONS OWNED · CONTINUE</span>';
+      skip.onclick = () => {
+        $('overlayPick').classList.remove('show');
+        Engine.pickMutationAndAdvance(currentRun, null);
+        saveRun(currentRun);
+        renderRun();
+        maybeShowBossIntro();
+      };
+      container.appendChild(skip);
+    }
+
+    $('overlayPick').classList.add('show');
+  }
+
+  /* ---- RUN OVER / VICTORY SCREEN ---- */
+  function openRunEnd(won) {
+    const run = currentRun;
+    $('endTitle').textContent = won ? 'VICTORY!' : 'RUN OVER';
+    $('endTitle').style.color = won ? 'var(--lime-light)' : 'var(--terra-light)';
+    const rLabel = Engine.roundType(run).toUpperCase();
+    $('endSubtitle').textContent = won
+      ? 'You conquered all 8 Stages of NUMERON!'
+      : `Fell at Stage ${run.stage} · ${rLabel} Round (${formatNumber(run.number)} / ${formatNumber(run.target)})`;
+
+    const missBox = $('endNearMiss');
+    if (!won && run.target > 0) {
+      const missRatio = Math.max(0, (run.target - run.number) / run.target);
+      const missPct = Math.max(1, Math.round(missRatio * 100));
+      if (missRatio < CONFIG.nearMissFeedbackThreshold) {
+        missBox.style.display = 'block';
+        missBox.textContent = `SO CLOSE! Missed by ${missPct}% — try again!`;
+      } else {
+        missBox.style.display = 'none';
+      }
+    } else {
+      missBox.style.display = 'none';
+    }
+
+    $('endPeak').textContent = formatNumber(run.peakNumber);
+    $('endBestTurn').textContent = `x${run.bestTurnMult.toFixed(2)}`;
+    $('endStage').textContent = run.endless ? `Endless S${run.stage}` : `${run.stage} / ${CONFIG.stagesToWin}`;
+    $('endMutCount').textContent = String(run.mutations.length);
+    $('endMutList').textContent = run.mutations.length
+      ? run.mutations.map(id => MUT_MAP[id].name).join(' · ')
+      : 'None';
+
+    $('btnEndless').style.display = (won && !run.endless) ? 'inline-flex' : 'none';
+    $('overlayEnd').classList.add('show');
+  }
+
+  /* ---- MODAL HELPERS ---- */
+  function openModal(title, html) {
+    $('btnCloseModal').style.display = 'inline-flex';
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = html;
+    $('overlayModal').classList.add('show');
+  }
+
+  function openMutationDetail(id, disabledByBoss = false) {
+    const m = MUT_MAP[id];
+    openModal(m.name.toUpperCase(), `
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="mut-medallion ${m.rarity}" style="width:56px;height:56px;pointer-events:none;">${ICONS[m.icon] || ICONS.burst}</div>
+        <div>
+          <div style="font-size:12px;text-transform:uppercase;color:var(--gold);font-weight:900;">${m.rarity} Mutation${m.luckRemover ? ' · Luck Control' : ''}</div>
+          ${disabledByBoss ? '<div style="font-size:12px;color:var(--terra-light);font-weight:900;margin-top:2px;">DISABLED BY THE THIEF THIS ROUND</div>' : ''}
+        </div>
+      </div>
+      <div class="inset-tray" style="padding:12px;font-size:14px;line-height:1.45;">${m.desc}</div>
+    `);
+  }
+
+  function openTraceModal() {
+    if (!currentRun || !currentRun.lastTrace.length) return;
+    const rows = currentRun.lastTrace.map(item => `
+      <div class="inset-tray" style="padding:8px 10px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;">
+        <strong style="color:var(--gold-light);flex-shrink:0;">${item.label}</strong>
+        <span style="text-align:right;color:var(--cream-text);">${item.detail}</span>
+      </div>
+    `).join('');
+    openModal('WHY THIS HAPPENED', rows);
+  }
+
+  function openHowToPlay() {
+    openModal('HOW TO PLAY', `
+      <div class="inset-tray" style="padding:11px;font-size:13px;line-height:1.45;">
+        <strong style="color:var(--gold-light);">1. COMMIT BEFORE THE ROLL</strong><br>
+        You own one living number (starting at <strong>5</strong>). Each turn, check the honest <strong>Roll Forecast</strong> (LOW / EVEN / HIGH) and tap a move <em>before</em> the 1–9 die rolls.
+      </div>
+      <div class="inset-tray" style="padding:11px;font-size:13px;line-height:1.45;">
+        <strong style="color:var(--lime);">2. THE THREE MOVES</strong><br>
+        <strong>GROW:</strong> Safe +10% to +90% (rounded up).<br>
+        <strong>MULTIPLY:</strong> Gamble x(roll/3) — roll 1 shrinks to x0.33, roll 9 triples!<br>
+        <strong>TWIST:</strong> Rearranges your digits (swap, rotate, sort, reverse). Wild rescue or setup!
+      </div>
+      <div class="inset-tray" style="padding:11px;font-size:13px;line-height:1.45;">
+        <strong style="color:var(--terra-light);">3. BEAT TARGETS & MUTATE</strong><br>
+        Reach the round target in 3 turns. Excess above target trims to 25%, then a 10% round-end tax applies. Pick a permanent <strong>Mutation</strong> after every round and survive all 8 Stages (each ending in a Boss)!
+      </div>
+    `);
+  }
+
+  function openCollection() {
+    const total = MUTATIONS.length;
+    const unlockedCount = META.unlocked.length;
+    const discCount = META.discovered.length;
+    const itemsHtml = MUTATIONS.map(m => {
+      const unlocked = META.unlocked.includes(m.id);
+      const disc = META.discovered.includes(m.id);
+      return `
+        <div class="col-item ${unlocked ? '' : 'locked'}" data-col-id="${m.id}">
+          <div class="col-top">
+            <div class="mut-medallion ${unlocked ? m.rarity : 'common'}" style="width:34px;height:34px;border-radius:10px;pointer-events:none;">
+              ${unlocked ? (ICONS[m.icon] || ICONS.burst) : ICONS.lock}
+            </div>
+            <div class="col-name">${unlocked ? m.name : '???'}</div>
+          </div>
+          <div class="col-desc">${unlocked ? m.desc : `Unlock: ${m.unlockHint}`}</div>
+          <div style="font-size:10px;color:${m.rarity === 'rare' ? 'var(--gold)' : m.rarity === 'cursed' ? 'var(--terra-light)' : m.rarity === 'uncommon' ? 'var(--lime)' : 'var(--muted-text)'};text-transform:uppercase;font-weight:900;">
+            ${m.rarity}${disc ? ' · SEEN' : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    openModal('COLLECTION', `
+      <div class="inset-tray" style="padding:8px 11px;display:flex;justify-content:space-between;font-size:12px;color:var(--gold-light);">
+        <span>Unlocked: <strong>${unlockedCount}/${total}</strong></span>
+        <span>Discovered: <strong>${discCount}/${total}</strong></span>
+      </div>
+      <div class="col-grid">${itemsHtml}</div>
+    `);
+
+    $('modalBody').querySelectorAll('.col-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.colId;
+        if (META.unlocked.includes(id)) { Sound.tap(); openMutationDetail(id); }
+      });
+    });
+  }
+
+  function openSettings(inRun = false) {
+    openModal('SETTINGS', `
+      <div class="inset-tray setting-row">
+        <div>
+          <div style="font-size:14px;font-weight:900;">Sound Effects</div>
+          <div style="font-size:11px;color:var(--muted-text);">Procedural WebAudio chimes</div>
+        </div>
+        <button class="toggle-btn ${META.settings.muted ? 'off' : 'on'}" id="togSound">${META.settings.muted ? 'OFF' : 'ON'}</button>
+      </div>
+      <div class="inset-tray setting-row">
+        <div>
+          <div style="font-size:14px;font-weight:900;">Fast Mode</div>
+          <div style="font-size:11px;color:var(--muted-text);">Snappy roll & number animations</div>
+        </div>
+        <button class="toggle-btn ${META.settings.fastMode ? 'on' : 'off'}" id="togFast">${META.settings.fastMode ? 'ON' : 'OFF'}</button>
+      </div>
+      <div class="inset-tray" style="padding:10px 12px;font-size:12px;color:var(--muted-text);">
+        Runs: <strong>${META.stats.runsPlayed}</strong> · Wins: <strong>${META.stats.wins}</strong> · Best: <strong>${formatNumber(META.stats.bestNumber)}</strong>
+      </div>
+      ${inRun ? '<button class="btn btn-terra btn-sm" id="btnAbandonRun"><span class="txt-outline">ABANDON RUN & RETURN TO TITLE</span></button>' : ''}
+      <button class="btn btn-walnut btn-sm" id="btnResetTut"><span class="txt-outline">REPLAY TUTORIAL ON NEXT RUN</span></button>
+      <button class="btn btn-walnut btn-sm" id="btnResetData"><span class="txt-outline" style="color:var(--terra-light);">RESET ALL SAVE DATA</span></button>
+    `);
+
+    $('togSound').onclick = () => {
+      META.settings.muted = !META.settings.muted;
+      saveMeta();
+      if (!META.settings.muted) { Sound.unlock(); Sound.tap(); }
+      openSettings(inRun);
+    };
+    $('togFast').onclick = () => {
+      Sound.tap();
+      META.settings.fastMode = !META.settings.fastMode;
+      saveMeta();
+      openSettings(inRun);
+    };
+    if (inRun) {
+      $('btnAbandonRun').onclick = () => {
+        Sound.tap();
+        $('overlayModal').classList.remove('show');
+        renderTitle();
+      };
+    }
+    $('btnResetTut').onclick = () => {
+      Sound.tap();
+      META.tutorialDone = false;
+      saveMeta();
+      showToast('Tutorial enabled for next run');
+    };
+    $('btnResetData').onclick = () => {
+      Sound.tap();
+      META = defaultMeta();
+      saveMeta();
+      Storage.remove('numeron_run_v1');
+      currentRun = null;
+      $('overlayModal').classList.remove('show');
+      renderTitle();
+      showToast('Save data cleared');
+    };
+  }
+
+  /* ---- HIDDEN DEBUG PANEL (Triple-tap Title or Stage Badge) ---- */
+  function openDebugPanel() {
+    const mutOpts = MUTATIONS.map(m => `<option value="${m.id}">[${m.rarity.toUpperCase()}] ${m.name}</option>`).join('');
+    openModal('DEBUG & SIMULATOR', `
+      <div class="inset-tray" style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:var(--gold-light);font-weight:900;">BALANCE SIMULATOR (HEADLESS ENGINE)</div>
+        <button class="btn btn-lime btn-sm" id="dbgSimBtn"><span class="txt-dark-clean">SIMULATE 1,000 RUNS</span></button>
+        <pre class="debug-pre" id="dbgSimOut">Tap above to benchmark current CONFIG against 90/75/55% goals.</pre>
+      </div>
+
+      ${currentRun ? `
+      <div class="inset-tray" style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:var(--gold-light);font-weight:900;">LIVE RUN TOOLS</div>
+        <select class="debug-select" id="dbgMutSelect">${mutOpts}</select>
+        <button class="btn btn-gold btn-sm" id="dbgAddMut"><span class="txt-dark-clean">ADD MUTATION</span></button>
+        <div style="display:flex;gap:8px;">
+          <input class="debug-input" id="dbgNumInput" type="number" value="${Math.floor(currentRun.number)}" />
+          <button class="btn btn-walnut btn-sm" id="dbgSetNum"><span class="txt-outline">SET #</span></button>
+        </div>
+        <button class="btn btn-terra btn-sm" id="dbgSkipRound"><span class="txt-outline">SKIP / WIN ROUND</span></button>
+      </div>` : ''}
+
+      <button class="btn btn-walnut btn-sm" id="dbgUnlockAll"><span class="txt-outline">UNLOCK ALL 28 MUTATIONS</span></button>
+    `);
+
+    $('dbgSimBtn').onclick = () => {
+      $('dbgSimOut').textContent = 'Running 1,000 headless runs...';
+      setTimeout(() => {
+        $('dbgSimOut').textContent = runSimulation(1000);
+      }, 20);
+    };
+
+    $('dbgUnlockAll').onclick = () => {
+      META.unlocked = MUTATIONS.map(m => m.id);
+      if (currentRun) currentRun.unlockedPool = META.unlocked.slice();
+      saveMeta();
+      showToast('All 28 mutations unlocked!');
+    };
+
+    if (currentRun) {
+      $('dbgAddMut').onclick = () => {
+        const id = $('dbgMutSelect').value;
+        if (!currentRun.mutations.includes(id)) currentRun.mutations.push(id);
+        saveRun(currentRun);
+        renderRun();
+        showToast(`Added ${MUT_MAP[id].name}`);
+      };
+      $('dbgSetNum').onclick = () => {
+        const v = Number($('dbgNumInput').value);
+        if (Number.isFinite(v) && v >= 1) {
+          currentRun.number = clampSafe(v);
+          saveRun(currentRun);
+          renderRun();
+          showToast(`Number set to ${formatNumber(currentRun.number)}`);
+        }
+      };
+      $('dbgSkipRound').onclick = () => {
+        currentRun.number = Math.max(currentRun.number, currentRun.target);
+        const res = Engine.resolveRoundWin(currentRun);
+        saveRun(currentRun);
+        $('overlayModal').classList.remove('show');
+        if (res.victory) openRunEnd(true);
+        else openMutationPick(res.clearInfo, res.offers);
+      };
+    }
+  }
+
+  /* ---- START / CONTINUE RUNS ---- */
+  function startNewRun(mode = 'normal') {
+    Sound.unlock();
+    Sound.tap();
+    META.stats.runsPlayed += 1;
+    saveMeta();
+    const isDaily = mode === 'daily';
+    const seed = isDaily ? hashString('NUMERON_DAILY_' + getTodayKey()) : null;
+    const useTutorial = !isDaily && !META.tutorialDone;
+    currentRun = Engine.createRun({
+      seed,
+      mode,
+      unlockedIds: isDaily ? null : META.unlocked,
+      tutorial: useTutorial
+    });
+    saveRun(currentRun);
+    showScreen('screenRun');
+    renderRun();
+    maybeShowBossIntro();
+  }
+
+  function continueRun() {
+    Sound.unlock();
+    Sound.tap();
+    const saved = loadRun();
+    if (!saved) return startNewRun('normal');
+    currentRun = saved;
+    showScreen('screenRun');
+    renderRun();
+    if (currentRun.phase === 'pick' && currentRun.lastRoundClearInfo) {
+      openMutationPick(currentRun.lastRoundClearInfo, currentRun.pendingOffers || []);
+    } else if (currentRun.phase === 'victory') {
+      openRunEnd(true);
+    }
+  }
+
+  /* ---- BACKGROUND AMBIENT MOTES ---- */
+  function initMotes() {
+    const wrap = $('bgMotes');
+    const colors = ['#DDB967', '#D0E37F', '#D1603D'];
+    for (let i = 0; i < 16; i++) {
+      const m = document.createElement('div');
+      m.className = 'mote';
+      const sz = 4 + (i % 4) * 3;
+      m.style.cssText = `
+        width:${sz}px; height:${sz}px;
+        left:${(i * 6.4 + 2) % 98}%;
+        background:${colors[i % colors.length]};
+        animation-duration:${11 + (i % 7) * 2.5}s;
+        animation-delay:${-(i * 1.4)}s;
+      `;
+      wrap.appendChild(m);
+    }
+  }
+
+  /* ---- TRIPLE-TAP DEBUG TRIGGER ---- */
+  function registerTripleTap(el) {
+    el.addEventListener('click', () => {
+      titleTapCount++;
+      clearTimeout(titleTapTimer);
+      if (titleTapCount >= 3) {
+        titleTapCount = 0;
+        Sound.tap();
+        openDebugPanel();
+      } else {
+        titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 550);
+      }
+    });
+  }
+
+  /* ---- BOOTSTRAP & EVENT WIRING ---- */
+  function init() {
+    // Inject static SVG icons
+    $('btnRunSettings').innerHTML = ICONS.gear;
+    $('iconGrow').innerHTML = ICONS.grow;
+    $('iconMult').innerHTML = ICONS.multiply;
+    $('iconTwist').innerHTML = ICONS.twist;
+
+    initMotes();
+    Particles.init();
+
+    // Title controls
+    $('btnNewRun').onclick = () => startNewRun('normal');
+    $('btnDailyRun').onclick = () => startNewRun('daily');
+    $('btnContinue').onclick = () => continueRun();
+    $('btnCollection').onclick = () => { Sound.unlock(); Sound.tap(); openCollection(); };
+    $('btnHowToPlay').onclick = () => { Sound.unlock(); Sound.tap(); openHowToPlay(); };
+    $('btnTitleSettings').onclick = () => { Sound.unlock(); Sound.tap(); openSettings(false); };
+
+    // Run controls
+    $('btnRunSettings').onclick = () => { Sound.tap(); openSettings(true); };
+    $('btnMoveGrow').onclick = () => commitMove('grow');
+    $('btnMoveMult').onclick = () => commitMove('multiply');
+    $('btnMoveTwist').onclick = () => commitMove('twist');
+    $('traceChip').onclick = () => { Sound.tap(); openTraceModal(); };
+
+    $('roundBanner').onclick = () => {
+      if (currentRun && currentRun.bossId) {
+        Sound.tap();
+        const b = BOSS_MAP[currentRun.bossId];
+        openModal(b.name.toUpperCase(), `<div class="inset-tray" style="padding:12px;font-size:14px;">${b.rule}</div>`);
+      }
+    };
+
+    $('btnSafetyUndo').onclick = () => {
+      if (!currentRun || busy) return;
+      Sound.tap();
+      if (Engine.restoreTurnSnapshot(currentRun)) {
+        saveRun(currentRun);
+        renderRun();
+        showToast('Safety Net: Turn undone!');
+      }
+    };
+
+    $('tutSkipBtn').onclick = () => {
+      Sound.tap();
+      if (currentRun) currentRun.tutorial = false;
+      META.tutorialDone = true;
+      saveMeta();
+      renderRun();
+    };
+
+    // Overlays
+    $('btnBossAccept').onclick = () => { Sound.tap(); $('overlayBoss').classList.remove('show'); };
+    $('btnCloseModal').onclick = () => { Sound.tap(); $('overlayModal').classList.remove('show'); };
+    $('overlayModal').addEventListener('click', (e) => {
+      if (e.target === $('overlayModal') && $('btnCloseModal').style.display !== 'none') {
+        $('overlayModal').classList.remove('show');
+      }
+    });
+
+    // Tap anywhere to speed up / skip active roll animation
+    $('overlayRoll').addEventListener('click', () => { skipRequested = true; });
+    $('screenRun').addEventListener('click', () => { if (busy) skipRequested = true; });
+
+    // End screen actions
+    $('btnRetry').onclick = () => {
+      $('overlayEnd').classList.remove('show');
+      startNewRun(currentRun && currentRun.mode === 'daily' ? 'daily' : 'normal');
+    };
+    $('btnEndTitle').onclick = () => {
+      Sound.tap();
+      $('overlayEnd').classList.remove('show');
+      renderTitle();
+    };
+    $('btnEndless').onclick = () => {
+      Sound.tap();
+      $('overlayEnd').classList.remove('show');
+      Engine.enterEndless(currentRun);
+      saveRun(currentRun);
+      openMutationPick(currentRun.lastRoundClearInfo, currentRun.pendingOffers);
+    };
+
+    // Hidden Debug panel triggers
+    registerTripleTap($('logoTap'));
+    registerTripleTap($('stageBadge'));
+
+    renderTitle();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
